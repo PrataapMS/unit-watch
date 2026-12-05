@@ -64,10 +64,12 @@ jobs:
       name: production
       url: ${{ steps.deploy.outputs.url }}
     steps:
+      # The function manifest holds absolute paths from the build job, so restore the build
+      # to the same place: the workspace path is identical in both jobs.
       - uses: actions/download-artifact@v4
         with:
           name: site
-          path: site
+          path: ${{ github.workspace }}
 
       - uses: actions/setup-node@v4
         with:
@@ -75,7 +77,6 @@ jobs:
 
       - name: Deploy
         id: deploy
-        working-directory: site
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
