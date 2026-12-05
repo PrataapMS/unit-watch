@@ -1,6 +1,6 @@
-# Every push to main builds a Netlify draft deploy (preview URL in the run summary).
-# Production is updated only after the "production" environment approves the publish job,
-# which publishes that exact draft. A newer push cancels a run still waiting for approval.
+# Every push to main builds the site and its sync function. The deploy job then waits for
+# approval on the "production" environment and deploys that exact build to production.
+# A newer push cancels a run still waiting for approval.
 name: Deploy
 
 on:
@@ -16,88 +16,78 @@ permissions:
   contents: read
 
 env:
-  NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-  NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
   NETLIFY_CLI: netlify-cli@27.23.0
   # A well-formed id that never exists: the sync function answers 404 not_found.
   PROBE_ID: "0000000000000000000000000000000000000000000000000000000000000000"
 
 jobs:
-  preview:
-    name: Build and preview
+  build:
+    name: Build
     runs-on: ubuntu-latest
-    outputs:
-      deploy_id: ${{ steps.draft.outputs.deploy_id }}
     steps:
+      - name: Check settings
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+        run: |
+          [ -n "$NETLIFY_AUTH_TOKEN" ] || { echo "::error::Repository secret NETLIFY_AUTH_TOKEN is not set"; exit 1; }
+          [ -n "$NETLIFY_SITE_ID" ] || { echo "::error::Repository variable NETLIFY_SITE_ID is not set"; exit 1; }
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Check settings
-        run: |
-          [ -n "$NETLIFY_AUTH_TOKEN" ] || { echo "::error::Repository secret NETLIFY_AUTH_TOKEN is not set"; exit 1; }
-          [ -n "$NETLIFY_SITE_ID" ] || { echo "::error::Repository variable NETLIFY_SITE_ID is not set"; exit 1; }
-
       - run: npm install --no-audit --no-fund
 
-      - name: Draft deploy
-        id: draft
-        env:
-          MESSAGE: ${{ github.event.head_commit.message || 'manual run' }}
+      - name: Build
         run: |
-          npx -y "$NETLIFY_CLI" deploy --json --message "${GITHUB_SHA::7} ${MESSAGE%%$'\n'*}" > deploy.json
-          echo "deploy_id=$(jq -r .deploy_id deploy.json)" >> "$GITHUB_OUTPUT"
-          echo "deploy_url=$(jq -r .deploy_url deploy.json)" >> "$GITHUB_OUTPUT"
+          npx -y "$NETLIFY_CLI" build --offline
+          [ -f .netlify/functions/sync.zip ] || { echo "::error::The sync function was not bundled"; exit 1; }
 
-      # Previews sit behind Netlify login, so ask the API whether the function was deployed.
-      - name: Check sync function on preview
-        env:
-          DEPLOY_ID: ${{ steps.draft.outputs.deploy_id }}
-        run: |
-          npx -y "$NETLIFY_CLI" api getDeploy --data "{\"deploy_id\":\"$DEPLOY_ID\"}" > draft.json
-          jq -e '[.available_functions[]?.n] | index("sync") != null' draft.json > /dev/null \
-            || { echo "::error::The sync function is missing from the draft deploy"; exit 1; }
+      - name: Stage build
+        run: rsync -a --exclude .git --exclude node_modules ./ "$RUNNER_TEMP/site/"
 
-      - name: Summary
-        env:
-          URL: ${{ steps.draft.outputs.deploy_url }}
-        run: |
-          {
-            echo "### Preview ready"
-            echo
-            echo "$URL"
-            echo
-            echo "Previews need you signed in to Netlify. Check it, then approve the **production**"
-            echo "deployment to publish this exact build."
-            echo "The preview shares home-group data with production."
-          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: ${{ runner.temp }}/site
+          include-hidden-files: true
+          retention-days: 30
 
-  publish:
-    name: Publish to production
-    needs: preview
+  deploy:
+    name: Deploy to production
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ steps.publish.outputs.url }}
+      url: ${{ steps.deploy.outputs.url }}
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Publish draft
-        id: publish
+      - name: Deploy
+        id: deploy
+        working-directory: site
         env:
-          DEPLOY_ID: ${{ needs.preview.outputs.deploy_id }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ vars.NETLIFY_SITE_ID }}
+          MESSAGE: ${{ github.event.head_commit.message || 'manual run' }}
         run: |
-          npx -y "$NETLIFY_CLI" api restoreSiteDeploy \
-            --data "{\"site_id\":\"$NETLIFY_SITE_ID\",\"deploy_id\":\"$DEPLOY_ID\"}" > publish.json
-          echo "url=$(jq -r .ssl_url publish.json)" >> "$GITHUB_OUTPUT"
+          npx -y "$NETLIFY_CLI" deploy --prod --no-build --json \
+            --message "${GITHUB_SHA::7} ${MESSAGE%%$'\n'*}" > "$RUNNER_TEMP/deploy.json"
+          echo "url=$(jq -r .url "$RUNNER_TEMP/deploy.json")" >> "$GITHUB_OUTPUT"
 
-      - name: Check sync function on production
+      - name: Check sync function
         env:
-          URL: ${{ steps.publish.outputs.url }}
+          URL: ${{ steps.deploy.outputs.url }}
         run: |
           for i in 1 2 3 4 5 6; do
             body=$(curl -s "$URL/api/sync?id=$PROBE_ID")

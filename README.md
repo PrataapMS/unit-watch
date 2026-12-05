@@ -57,7 +57,7 @@ Netlify Drop (drag and drop) does not deploy functions, so use one of these:
 
 No keys or environment variables are needed. If the function is not deployed, the app still works and "Create a group" says sync is not set up.
 
-- GitHub Actions: `.github/workflows/deploy.yml` deploys on every push to `main`. It makes a Netlify draft deploy and puts the preview URL in the run summary. Production changes only after the `production` environment's reviewer approves, and then that exact draft is published. It needs the repository secret `NETLIFY_AUTH_TOKEN` (a Netlify personal access token) and the repository variable `NETLIFY_SITE_ID`. Don't also link the site to Git in Netlify, or each push deploys twice.
+- GitHub Actions: `.github/workflows/deploy.yml` deploys on every push to `main`. It builds the site and its function, then waits for the `production` environment's reviewer to approve, and deploys that exact build to production. It needs the repository secret `NETLIFY_AUTH_TOKEN` (a Netlify personal access token) and the repository variable `NETLIFY_SITE_ID`. Don't also link the site to Git in Netlify, or each push deploys twice.
 
 Notes:
 
