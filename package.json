@@ -1,0 +1,10 @@
+{
+  "name": "unit-watch",
+  "private": true,
+  "version": "5.0.0",
+  "description": "Unit Watch PWA with optional home-group sync (Netlify Function + Blobs)",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "engines": { "node": ">=22.12.0" }
+}

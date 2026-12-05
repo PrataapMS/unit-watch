@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unit Watch</title>
+<meta name="description" content="Track home electricity units against the 200-unit free limit in Bengaluru.">
+<meta name="theme-color" content="#eaf0f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c131b" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unit Watch">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage-grotesque-latin-ext-wght-normal.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Bricolage Grotesque';src:url(fonts/bricolage-grotesque-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-ext-wght-normal.woff2) format('woff2');font-weight:100 1000;font-style:normal;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'DM Sans';src:url(fonts/dm-sans-latin-wght-normal.woff2) format('woff2');font-weight:100 1000;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'DM Mono';src:url(fonts/dm-mono-latin-400-normal.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'DM Mono';src:url(fonts/dm-mono-latin-500-normal.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+/* Layout: one calm column, meter-board feel. Gauge first, then the numbers, then the charts, then the log. */
+:root{
+  color-scheme:light;
+  --bg:#eaf0f6; --surface:#ffffff; --surface2:#f3f7fb; --ink:#10202f; --muted:#566878; --line:#d8e1ea; --grid:#e7edf3; --axis:#b9c6d3;
+  --accent:#257de0; --accent-ink:#ffffff; --accent-soft:rgba(37,125,224,.12);
+  --good:#006c10; --good-fill:#0aac23; --good-bg:rgba(10,172,35,.10);
+  --warn:#9a4a12; --warn-fill:#f18a59; --warn-bg:rgba(241,138,89,.16);
+  --crit:#c4262a; --crit-fill:#dc3c3d; --crit-bg:rgba(220,60,61,.10);
+  --info:#1d62b3; --info-bg:rgba(37,125,224,.10);
+  --drum-bg:#10202f; --drum-ink:#f3f7fb; --drum-red:#c4262a;
+  --shadow:0 1px 2px rgba(16,32,47,.06),0 6px 20px rgba(16,32,47,.05);
+  --font-display:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'DM Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0c131b; --surface:#141d28; --surface2:#1a2533; --ink:#e8eef4; --muted:#9aabbc; --line:#263445; --grid:#202c3a; --axis:#3a4b5f;
+    --accent:#338ced; --accent-ink:#06111d; --accent-soft:rgba(51,140,237,.18);
+    --good:#53c556; --good-fill:#0aac23; --good-bg:rgba(10,172,35,.16);
+    --warn:#f4a073; --warn-fill:#f18a59; --warn-bg:rgba(241,138,89,.16);
+    --crit:#ff8587; --crit-fill:#dc3c3d; --crit-bg:rgba(220,60,61,.18);
+    --info:#7db6f5; --info-bg:rgba(51,140,237,.16);
+    --drum-bg:#070c12; --drum-ink:#e8eef4; --drum-red:#dc3c3d;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0c131b; --surface:#141d28; --surface2:#1a2533; --ink:#e8eef4; --muted:#9aabbc; --line:#263445; --grid:#202c3a; --axis:#3a4b5f;
+  --accent:#338ced; --accent-ink:#06111d; --accent-soft:rgba(51,140,237,.18);
+  --good:#53c556; --good-fill:#0aac23; --good-bg:rgba(10,172,35,.16);
+  --warn:#f4a073; --warn-fill:#f18a59; --warn-bg:rgba(241,138,89,.16);
+  --crit:#ff8587; --crit-fill:#dc3c3d; --crit-bg:rgba(220,60,61,.18);
+  --info:#7db6f5; --info-bg:rgba(51,140,237,.16);
+  --drum-bg:#070c12; --drum-ink:#e8eef4; --drum-red:#dc3c3d;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--font-body);-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);position:relative}
+.card h2{font:600 18px/1.25 var(--font-display);letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:13px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.brand h1{font:700 24px/1.1 var(--font-display);letter-spacing:-.02em}
+.brand p{font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.chip b{font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button.chip{font-family:inherit;color:var(--ink);cursor:pointer}
+.sdot{width:9px;height:9px;border-radius:50%;background:var(--good-fill);flex:none}
+.sdot.off{background:var(--muted)} .sdot.bad{background:var(--crit-fill)} .sdot.run{background:var(--accent);animation:sp 1s ease-in-out infinite}
+@keyframes sp{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){.sdot.run{animation:none}}
+.codebox{font-family:var(--font-mono);font-size:13.5px;line-height:1.5;letter-spacing:0;padding:12px;margin-bottom:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);word-break:break-all;user-select:all}
+.demo{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--info-bg);color:var(--ink);font-size:14px;border:1px dashed var(--info)}
+.demo svg{flex:none;color:var(--info);margin-top:1px}
+</style>
+<main class="app" id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div><h1>Unit Watch</h1><p>Home electricity, Bengaluru</p></div>
+    </div>
+    <div class="chips"><div class="chip" id="cycChip" hidden></div><button class="chip" id="syncChip" type="button" hidden></button></div>
+  </header>
+
+  <div class="demo" id="demoNote" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+    <span><b>Sample data.</b> The numbers below are made up to show how the tracker looks. Enter your opening meter reading to replace them.</span>
+  </div>
+
+  <style>
+  .install{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .install .t{flex:1 1 220px;min-width:0}
+  .install b{display:block;font:650 16px var(--font-display)}
+  .install p{font-size:14px;color:var(--muted)}
+  .install .acts,.grp .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .chk{display:flex;gap:12px;align-items:flex-start;font-weight:500;font-size:14px;cursor:pointer}
+  .chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
+  .grp{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
+  .grp h3{font:650 15px var(--font-display)}
+  a.btn{text-decoration:none;color:var(--ink)}
+  .sw.ghost{border-top-color:var(--muted);opacity:.6}
+  .seg.mini{max-width:340px;margin:0 0 10px}
+  .seg.mini button{min-height:36px;font-size:13px}
+  </style>
+  <section class="install" id="updateNote" hidden></section>
+  <section class="install" id="backupNote" hidden></section>
+  <section class="install" id="install" hidden></section>
+  <section id="alerts" aria-live="polite"></section>
+
+  <style>
+  .setup{display:grid;gap:14px}
+  .setup form,.sheet form{display:grid;gap:14px}
+  label{display:grid;gap:6px;font-size:14px;font-weight:600;min-width:0}
+  label small{font-weight:400;color:var(--muted);font-size:13px}
+  input[type=number],input[type=date],input[type=time],select,textarea{width:100%;min-width:0;max-width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:16px;font-variant-numeric:tabular-nums}
+  textarea{font-family:var(--font-mono);font-size:13px;min-height:160px;resize:vertical}
+  input:focus-visible,textarea:focus-visible{border-color:var(--accent)}
+  .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .hint{font-size:13px;color:var(--muted)}
+  .err{font-size:14px;color:var(--crit);font-weight:500;min-height:0}
+  .err:empty{display:none}
+  .btn{min-height:48px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .btn.danger{color:var(--crit);border-color:var(--crit)}
+  .btn.small{min-height:40px;padding:0 14px;font-size:14px}
+  .btn:active{transform:translateY(1px)}
+  </style>
+  <section class="card setup" id="setup" hidden>
+    <div><h2>Start with your meter</h2><p class="sub" style="margin-top:4px">Use the reading from your last bill, or read the meter today. Then add a new reading every few days.</p></div>
+    <form id="setupForm" novalidate>
+      <label for="s-read">Opening meter reading<input id="s-read" type="number" inputmode="decimal" step="any" min="0" placeholder="For example 8234.6"></label>
+      <div class="row2">
+        <label for="s-start">Cycle started on<input id="s-start" type="date"></label>
+        <label for="s-end">Next meter reading on<input id="s-end" type="date"></label>
+      </div>
+      <label for="s-limit">Free units per cycle<input id="s-limit" type="number" inputmode="numeric" step="1" min="1" value="200"></label>
+      <p class="hint">Your cycle runs between meter reading dates, not calendar months. The dates are on your last bill.</p>
+      <p class="err" id="s-err" role="alert"></p>
+      <button class="btn primary" type="submit">Start tracking</button>
+    </form>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" id="s-join">Join a home group</button><button class="btn small" type="button" id="s-imp">Import from another device</button></div>
+  </section>
+
+  <style>
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 20px;align-items:center}
+  .gauge{width:100%;max-width:300px;margin:0 auto;display:block}
+  .gauge .num{font:700 46px/1 var(--font-display);letter-spacing:-.03em;fill:var(--ink);font-variant-numeric:tabular-nums}
+  .gauge .cap{font:500 13px var(--font-body);fill:var(--muted)}
+  .gauge .tk{font:500 11px var(--font-mono);fill:var(--muted)}
+  .hero-side{display:grid;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:5px 11px 5px 9px;border-radius:999px;font-size:13px;font-weight:600}
+  .pill.good,.pill.info{background:var(--info-bg);color:var(--info)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.crit{background:var(--crit-bg);color:var(--crit)}
+  .big{font:700 40px/1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .big small{font:500 16px var(--font-body);letter-spacing:0;color:var(--muted)}
+  .est{font-size:14px;color:var(--muted)}
+  .est b{color:var(--ink);font-weight:600}
+  </style>
+  <section class="card hero" id="hero" aria-label="Units used this cycle"></section>
+
+  <style>
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (min-width:620px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:4px;align-content:start;min-width:0}
+  .tile .l{font-size:13px;color:var(--muted);font-weight:500}
+  .tile .v{font:650 26px/1.1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .tile .v small{font:500 13px var(--font-body);color:var(--muted);letter-spacing:0}
+  .tile .n{font-size:12.5px;color:var(--muted)}
+  .tile.crit .v{color:var(--crit)} .tile.warn .v{color:var(--warn)} .tile.good .v{color:var(--good)}
+  </style>
+  <section class="stats" id="stats"></section>
+
+  <style>
+  .readcard{display:grid;gap:14px}
+  .readtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .drums{display:inline-flex;gap:3px;padding:6px;border-radius:12px;background:var(--drum-bg)}
+  .drum{width:28px;height:42px;border-radius:6px;background:linear-gradient(#1b2d3f,#0c1722 45%,#1b2d3f);color:var(--drum-ink);font:500 26px/42px var(--font-mono);text-align:center}
+  .drum.dec{background:linear-gradient(#a42226,#6d1417 45%,#a42226);color:#fff}
+  .readmeta{font-size:13px;color:var(--muted)}
+  .readmeta b{color:var(--ink);font-weight:600}
+  .nudge{font-size:14px;color:var(--muted)}
+  .nudge b{color:var(--ink)}
+  </style>
+  <section class="card readcard" id="readCard"></section>
+
+  <style>
+  .chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:14px;height:0;border-top:3px solid var(--accent);border-radius:2px}
+  .sw.dash{border-top-style:dashed}
+  .sw.crit{border-top-color:var(--crit-fill)}
+  .sw.box{width:11px;height:11px;border:0;background:var(--accent);border-radius:3px}
+  .sw.box.warn{background:var(--warn-fill)}
+  .sw.box.crit{background:var(--crit-fill)}
+  .chart svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
+  .chart svg text{font-family:var(--font-body)}
+  .ax{font-size:13px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .vl{font-size:14px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+  .empty{padding:22px 8px;text-align:center;color:var(--muted);font-size:14px}
+  #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--surface);padding:8px 11px;border-radius:10px;font-size:13px;line-height:1.35;max-width:230px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+  #tip b{display:block;font-weight:700;margin-bottom:1px}
+  </style>
+  <section class="card chart" id="cumCard"></section>
+  <section class="card chart" id="dayCard"></section>
+
+  <style>
+  .tblwrap{overflow-x:auto;margin:10px -4px 0;padding:0 4px}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;min-width:500px}
+  th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:10px 10px 10px 0;border-bottom:1px solid var(--grid);white-space:nowrap}
+  td.r,th.r{text-align:right}
+  tr:last-child td{border-bottom:0}
+  .del{min-height:36px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600}
+  .del:hover{background:var(--surface2)}
+  .del.sure{border-color:var(--crit);color:var(--crit)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+  .tag.good{background:var(--good-bg);color:var(--good)} .tag.crit{background:var(--crit-bg);color:var(--crit)} .tag.warn{background:var(--warn-bg);color:var(--warn)}
+  .hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--grid);font-size:14px;flex-wrap:wrap}
+  .hist li:last-child{border-bottom:0}
+  .hist ul{list-style:none;margin:8px 0 0;padding:0}
+  </style>
+  <section class="card" id="logCard"></section>
+  <section class="card chart hist" id="histCard"></section>
+
+  <style>
+  .foot{display:grid;gap:12px;color:var(--muted);font-size:13px}
+  .foot .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .foot p b{color:var(--ink)}
+  </style>
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<style>
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:20;min-height:54px;padding:0 24px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(37,125,224,.4);cursor:pointer}
+.scrim{position:fixed;inset:0;background:rgba(6,14,22,.5);z-index:60}
+.sheet{position:fixed;z-index:61;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;max-height:92%;overflow:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:700px){.sheet{bottom:auto;top:50%;transform:translateY(-50%);border-radius:22px}}
+.grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sheet-h h2{font:650 20px var(--font-display)}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:var(--surface2);cursor:pointer;display:grid;place-items:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--surface2)}
+.seg button{min-height:42px;border-radius:11px;border:0;background:transparent;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.preview{font-size:14px;color:var(--muted);min-height:21px}
+.preview b{color:var(--ink)}
+.toast{position:fixed;z-index:80;left:0;right:0;top:max(12px,env(safe-area-inset-top));margin:0 auto;width:min(560px,calc(100% - 32px));display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.25);border-left:6px solid var(--accent)}
+.toast.good{border-left-color:var(--good-fill)} .toast.warn{border-left-color:var(--warn-fill)} .toast.crit{border-left-color:var(--crit-fill)}
+.toast b{display:block}
+.toast p{font-size:14px;color:var(--muted)}
+.toast .x{width:36px;height:36px;margin:-6px -6px 0 auto;flex:none}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 14px 14px 12px;border-radius:16px;border:1px solid var(--line);border-left-width:6px;background:var(--surface);margin-bottom:10px}
+.alert:last-child{margin-bottom:0}
+.alert svg{flex:none;margin-top:1px}
+.alert b{display:block;font:650 16px/1.3 var(--font-display)}
+.alert p{font-size:14px;color:var(--muted);margin-top:2px}
+.alert .btn{margin-top:10px}
+.alert.good{border-left-color:var(--good-fill);background:linear-gradient(var(--good-bg),var(--good-bg)),var(--surface)} .alert.good svg{color:var(--good)}
+.alert.info{border-left-color:var(--accent);background:linear-gradient(var(--info-bg),var(--info-bg)),var(--surface)} .alert.info svg{color:var(--info)}
+.alert.warn{border-left-color:var(--warn-fill);background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--surface)} .alert.warn svg{color:var(--warn)}
+.alert.crit{border-left-color:var(--crit-fill);background:linear-gradient(var(--crit-bg),var(--crit-bg)),var(--surface)} .alert.crit svg{color:var(--crit)}
+</style>
+<button class="fab" id="fab" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add reading</button>
+<div id="sheetRoot" hidden></div>
+<div id="toastRoot"></div>
+<div id="tip" hidden></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- helpers ---------- */
+var $=function(s,r){return (r||document).querySelector(s)};
+var pad=function(n){return String(n).padStart(2,'0')};
+var r1=function(x){return Math.round(x*10)/10};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var nfU=new Intl.NumberFormat('en-IN',{maximumFractionDigits:1});
+var nfR=new Intl.NumberFormat('en-IN',{minimumFractionDigits:1,maximumFractionDigits:1});
+var fmt=function(n){return nfU.format(r1(n)+0)};
+var fmtR=function(n){return nfR.format(n)};
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+var ISO=/^\d{4}-\d{2}-\d{2}$/;
+var DAY=864e5;
+var pISO=function(s){var p=s.split('-').map(Number);return Date.UTC(p[0],p[1]-1,p[2])};
+var toISO=function(t){var d=new Date(t);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+var diff=function(a,b){return Math.round((pISO(a)-pISO(b))/DAY)};
+var addDays=function(s,n){return toISO(pISO(s)+n*DAY)};
+function addMonths(s,n){var p=s.split('-').map(Number);var t=new Date(Date.UTC(p[0],p[1]-1+n,1));var last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(p[2],last));return toISO(+t)}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+var fmtDate=function(s,o){return new Date(pISO(s)).toLocaleDateString('en-IN',Object.assign({day:'numeric',month:'short',timeZone:'UTC'},o||{}))};
+var plural=function(n,w){return n+' '+w+(Math.abs(n)===1?'':'s')};
+var num=function(v,d){return (typeof v==='number'&&isFinite(v))?v:d};
+var pos=function(v,d){return (typeof v==='number'&&isFinite(v)&&v>0)?v:d};
+var nn=function(v,d){return (typeof v==='number'&&isFinite(v)&&v>=0)?v:d};
+
+/* ---------- state ---------- */
+var LS='unit-watch-v1';
+function blank(){return {v:1,settings:{limit:200,warn:150,urgent:180,notify:false,badge:true,pace:'recent',tariff:{load:2,rate:5.8,other:0.91,fixed:150,tax:9},u:0},cycles:[],delc:{},updatedAt:0,lastBackup:0,nagUntil:0}}
+function sanitize(s){
+  if(!s||typeof s!=='object'||!Array.isArray(s.cycles))return null;
+  var st=s.settings||{};var limit=num(st.limit,200);if(!(limit>0))limit=200;
+  var base=nn(s.updatedAt,0);var tf=st.tariff||{};var out={v:1,settings:{limit:limit,warn:num(st.warn,0),urgent:num(st.urgent,0),notify:!!st.notify,badge:st.badge!==false,pace:st.pace==='cycle'?'cycle':'recent',tariff:{load:pos(tf.load,2),rate:pos(tf.rate,5.8),other:nn(tf.other,0.91),fixed:nn(tf.fixed,150),tax:Math.min(100,nn(tf.tax,9))},u:nn(st.u,base)},cycles:[],updatedAt:num(s.updatedAt,0),lastBackup:nn(s.lastBackup,0),nagUntil:nn(s.nagUntil,0)};
+  out.delc={};if(s.delc&&typeof s.delc==='object')Object.keys(s.delc).slice(0,500).forEach(function(id){var t=s.delc[id];if(typeof t==='number'&&isFinite(t))out.delc[String(id).slice(0,40)]=t});
+  if(!(out.settings.warn>0&&out.settings.warn<out.settings.urgent&&out.settings.urgent<=limit)){out.settings.warn=Math.round(limit*.75);out.settings.urgent=Math.round(limit*.9)}
+  s.cycles.forEach(function(c){
+    if(!c||!ISO.test(c.startDate)||!ISO.test(c.endDate)||typeof c.startReading!=='number'||!isFinite(c.startReading))return;
+    var k={id:String(c.id||uid()),startDate:c.startDate,endDate:c.endDate,startReading:c.startReading,readings:[],closed:!!c.closed,limit:num(c.limit,limit),u:nn(c.u,base),del:{}};
+    if(c.del&&typeof c.del==='object')Object.keys(c.del).slice(0,2000).forEach(function(id){var t=c.del[id];if(typeof t==='number'&&isFinite(t))k.del[String(id).slice(0,40)]=t});
+    (Array.isArray(c.readings)?c.readings:[]).forEach(function(r){if(r&&ISO.test(r.date)&&typeof r.reading==='number'&&isFinite(r.reading))k.readings.push({id:String(r.id||uid()),date:r.date,reading:r.reading,u:nn(r.u,base)})});
+    k.readings.sort(cmp);
+    if(k.closed){if(ISO.test(c.closeDate)&&typeof c.closeReading==='number'&&isFinite(c.closeReading)){k.closeDate=c.closeDate;k.closeReading=c.closeReading}else k.closed=false}
+    out.cycles.push(k);
+  });
+  return out;
+}
+function cmp(a,b){return a.date<b.date?-1:a.date>b.date?1:a.reading-b.reading}
+var state=blank();
+var demo=false;
+function cur(){var c=state.cycles[state.cycles.length-1];return c&&!c.closed?c:null}
+function loadLocal(){try{return sanitize(JSON.parse(localStorage.getItem(LS)))}catch(e){return null}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
+function persist(){state.updatedAt=Date.now();saveLocal();if(typeof gQueue==='function')gQueue()}
+
+/* ---------- sample data ---------- */
+function demoState(){
+  var t=todayISO();var start=addDays(t,-20);
+  var closed=[];var units=[203.6,188.9,171.3];var sr=8234.6;
+  var s=blank();
+  var cs=start;var rd=sr;
+  for(var i=0;i<3;i++){
+    var prevStart=addMonths(cs,-1);var u=units[i];var sRead=r1(rd-u);
+    closed.unshift({id:'d'+i,startDate:prevStart,endDate:cs,startReading:sRead,readings:[6,12,18,24].map(function(d,k){return {id:'p'+i+k,date:addDays(prevStart,d),reading:r1(sRead+u*[.18,.4,.62,.84][k])}}),closed:true,limit:200,closeDate:cs,closeReading:rd});
+    cs=prevStart;rd=sRead;
+  }
+  var days=[4,9,13,17,20],cum=[26.8,63.1,91.7,120.9,147.6];
+  var readings=days.map(function(d,i){return {id:'r'+i,date:addDays(start,d),reading:r1(sr+cum[i])}});
+  s.cycles=closed.concat([{id:'dc',startDate:start,endDate:addMonths(start,1),startReading:sr,readings:readings,closed:false,limit:200}]);
+  return s;
+}
+
+/* ---------- analysis ---------- */
+var RANK={ok:0,pace:1,warn:2,urgent:3,over:4};
+function niceStep(raw){var p=Math.pow(10,Math.floor(Math.log10(raw)));var f=raw/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function levelFor(u,s){return u>s.limit?'over':u>=s.urgent?'urgent':u>=s.warn?'warn':'ok'}
+function analyze(c,today,s){
+  var pts=[{date:c.startDate,reading:c.startReading,u:0}].concat(c.readings.map(function(r){return {id:r.id,date:r.date,reading:r.reading,u:r1(r.reading-c.startReading)}}));
+  var last=pts[pts.length-1];
+  var used=last.u,cycleDays=Math.max(1,diff(c.endDate,c.startDate));
+  var elapsed=diff(last.date,c.startDate),daysLeft=diff(c.endDate,today),daysAfterLast=diff(c.endDate,last.date);
+  var avgAll=elapsed>0?used/elapsed:null;
+  var avgRecent=null,recentSpan=0;
+  for(var k=pts.length-2;k>=0;k--){var sp=diff(last.date,pts[k].date);if(sp<2&&k>0)continue;if(sp<=0)continue;avgRecent=(used-pts[k].u)/sp;recentSpan=sp;if(sp>=7)break}
+  var paceMode=(s.pace==='cycle'||avgRecent==null)?'cycle':'recent';
+  var avg=paceMode==='recent'?avgRecent:avgAll;
+  var projected=avg!=null?(daysAfterLast>0?used+avg*daysAfterLast:used):null;
+  var remaining=r1(s.limit-used);
+  var budget=daysAfterLast>0?Math.max(remaining,0)/daysAfterLast:null;
+  var sinceLast=Math.max(0,diff(today<c.endDate?today:c.endDate,last.date));
+  var estNow=avg!=null?used+avg*sinceLast:null;
+  var hitDate=null;
+  if(avg>0&&remaining>0){var h=addDays(last.date,Math.ceil(remaining/avg));if(h<=c.endDate)hitDate=h}
+  var lastAge=diff(today,last.date);
+  var dToLimit=avg>0&&remaining>0?remaining/avg:null;
+  var step=avg==null?3:Math.min(5,Math.max(1,Math.floor((dToLimit==null?9:dToLimit)/3)));
+  var next=addDays(last.date,step);if(next<today)next=today;
+  var a={pts:pts,last:last,used:used,cycleDays:cycleDays,elapsed:elapsed,daysLeft:daysLeft,daysAfterLast:daysAfterLast,avg:avg,avgAll:avgAll,avgRecent:avgRecent,recentSpan:recentSpan,paceMode:paceMode,projected:projected,remaining:remaining,budget:budget,estNow:estNow,hitDate:hitDate,lastAge:lastAge,next:next,cycleOver:today>c.endDate,sinceLast:sinceLast};
+  var lvl=levelFor(used,s);
+  if(lvl==='ok'&&projected!=null&&projected>s.limit&&!a.cycleOver)lvl='pace';
+  a.level=lvl;return a;
+}
+
+/* ---------- icons ---------- */
+var IC={
+  good:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>',
+  info:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  warn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2h.01"/></svg>',
+  crit:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M12 7.5v5.5M12 16.3h.01"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+};
+var PILL={ok:['good','On track'],pace:['warn','Pace is high'],warn:['warn','Getting close'],urgent:['crit','Almost at the limit'],over:['crit','Over the limit']};
+var LCOL={ok:'var(--accent)',pace:'var(--accent)',warn:'var(--warn-fill)',urgent:'var(--crit-fill)',over:'var(--crit-fill)'};
+
+/* ---------- alerts ---------- */
+function buildAlerts(c,a,s){
+  var L=[];var lim=s.limit;
+  if(a.level==='over'){
+    var over=fmt(a.used-lim);
+    L.push({cls:'crit',t:'Over the limit by '+over+' units',p:a.used>200?'Gruha Jyothi bills the whole cycle once usage passes 200 units, not just the extra units. Estimated bill: about '+money(billFor(a.used,s))+'.':'Units above your '+fmt(lim)+'-unit entitlement are billed. Passing 200 units makes the whole bill payable.'});
+  }else if(a.level==='urgent'){
+    if(a.remaining<=0)L.push({cls:'crit',t:'Right at '+fmt(lim)+' units',p:'One more unit tips you over the limit. Keep usage to a minimum until the meter reading on '+fmtDate(c.endDate)+'.'});
+    else L.push({cls:'crit',t:'Only '+fmt(a.remaining)+' units left',p:(a.budget!=null?'Stay under '+fmt(a.budget)+' units a day until the meter reading on '+fmtDate(c.endDate)+'.':'The meter reading is due on '+fmtDate(c.endDate)+'.')+(lim>=200?' Passing 200 means a bill of about '+money(billFor(201,s))+'.':'')});
+  }else if(a.level==='warn'){
+    L.push({cls:'warn',t:Math.round(a.used/lim*100)+'% of your free units used',p:fmt(a.remaining)+' units left'+(a.budget!=null?'. You can use about '+fmt(a.budget)+' a day until '+fmtDate(c.endDate)+'.':'.')});
+  }else if(a.level==='pace'){
+    var left=a.hitDate?diff(c.endDate,a.hitDate):null;
+    L.push({cls:'warn',t:a.hitDate?'At this pace you cross '+fmt(lim)+' on '+fmtDate(a.hitDate):'This pace ends the cycle near '+fmt(a.projected)+' units',p:(left!=null?'That is '+plural(left,'day')+' before the cycle ends. ':'')+(a.budget!=null?'Keep it under '+fmt(a.budget)+' units a day to stay free.':'')+(a.projected>200?' Crossing 200 would turn a bill of zero into about '+money(billFor(a.projected,s))+'.':'')});
+  }
+  if(a.estNow!=null&&!a.cycleOver&&a.sinceLast>0){
+    var el=levelFor(a.estNow,s);
+    if(RANK[el]>RANK[levelFor(a.used,s)]&&a.used<=lim)
+      L.push({cls:el==='over'||el==='urgent'?'crit':'warn',t:el==='over'?'You may already be over '+fmt(lim)+' units':'Estimated '+fmt(a.estNow)+' units by today',p:'Your last reading is '+plural(a.sinceLast,'day')+' old. At '+fmt(a.avg)+' units a day the meter likely shows about '+fmt(a.estNow)+' used. Add a fresh reading to check.'});
+  }
+  if(a.cycleOver)L.push({cls:'info',t:'The reading date ('+fmtDate(c.endDate)+') has passed',p:'Enter the final reading from your bill or meter and start the next cycle.',act:'next',actLabel:'Start next cycle'});
+  else if(a.lastAge>=4&&L.every(function(x){return x.cls!=='crit'}))L.push({cls:'info',t:'Last reading is '+plural(a.lastAge,'day')+' old',p:'A fresh reading sharpens your pace and projection.'});
+  if(!L.length){
+    L.push({cls:'good',t:a.avg==null?'Add a reading in a few days':'You are well within the limit',p:a.avg==null?'Two readings are enough to show your daily pace and a projection for the cycle.':'At '+fmt(a.avg)+' units a day you would finish near '+fmt(a.projected)+' of '+fmt(lim)+' units.'});
+  }
+  return L;
+}
+function renderAlerts(c,a,s){
+  var h=buildAlerts(c,a,s).map(function(x){
+    return '<div class="alert '+x.cls+'" role="'+(x.cls==='crit'?'alert':'status')+'">'+IC[x.cls]+'<div><b>'+esc(x.t)+'</b><p>'+esc(x.p)+'</p>'+(x.act?'<button class="btn small" data-act="'+x.act+'">'+esc(x.actLabel)+'</button>':'')+'</div></div>';
+  }).join('');
+  $('#alerts').innerHTML=h;
+}
+
+/* ---------- hero + stats ---------- */
+function gauge(a,s){
+  var cx=120,cy=112,r=88,sw=18,A0=135,SW=270;
+  var P=function(deg,rad){var t=deg*Math.PI/180;return [cx+rad*Math.cos(t),cy+rad*Math.sin(t)]};
+  var arc=function(f){var a1=A0+SW*f;var p0=P(A0,r),p1=P(a1,r);return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+'A'+r+' '+r+' 0 '+((a1-A0)>180?1:0)+' 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2)};
+  var f=Math.max(0,Math.min(1,a.used/s.limit));
+  var col=LCOL[a.level];
+  var ticks=[s.warn,s.urgent].map(function(v){
+    var d=A0+SW*(v/s.limit);var i=P(d,r-sw/2-2),o=P(d,r+sw/2+2),l=P(d,r+sw/2+13);
+    return '<line x1="'+i[0].toFixed(1)+'" y1="'+i[1].toFixed(1)+'" x2="'+o[0].toFixed(1)+'" y2="'+o[1].toFixed(1)+'" stroke="var(--surface)" stroke-width="3"/><text class="tk" x="'+l[0].toFixed(1)+'" y="'+(l[1]+4).toFixed(1)+'" text-anchor="middle">'+fmt(v)+'</text>';
+  }).join('');
+  var e0=P(A0,r+sw/2+15),e1=P(A0+SW,r+sw/2+15);
+  var big=a.used>s.limit?'+'+fmt(a.used-s.limit):fmt(a.used);
+  var cap=a.used>s.limit?'units over '+fmt(s.limit):'of '+fmt(s.limit)+' units used';
+  return '<svg class="gauge" viewBox="0 0 240 218" role="img" aria-label="'+esc(fmt(a.used)+' of '+fmt(s.limit)+' units used')+'">'
+   +'<path d="'+arc(1)+'" fill="none" stroke="var(--grid)" stroke-width="'+sw+'" stroke-linecap="round"/>'
+   +(f>0?'<path d="'+arc(f)+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round"/>':'')
+   +ticks
+   +'<text class="tk" x="'+(e0[0]+2).toFixed(1)+'" y="'+(e0[1]+4).toFixed(1)+'" text-anchor="middle">0</text><text class="tk" x="'+(e1[0]-2).toFixed(1)+'" y="'+(e1[1]+4).toFixed(1)+'" text-anchor="middle">'+fmt(s.limit)+'</text>'
+   +'<text class="num" x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle">'+big+'</text>'
+   +'<text class="cap" x="'+cx+'" y="'+(cy+32)+'" text-anchor="middle">'+esc(cap)+'</text></svg>';
+}
+function renderHero(c,a,s){
+  var pl=PILL[a.level];
+  var left=a.remaining>=0?'<div class="big">'+fmt(a.remaining)+' <small>units left</small></div>':'<div class="big">0 <small>units left</small></div>';
+  var days=a.daysLeft>0?plural(a.daysLeft,'day')+' to the meter reading on '+fmtDate(c.endDate):a.daysLeft===0?'Meter reading day is today':'The reading date passed '+plural(-a.daysLeft,'day')+' ago';
+  var est=(a.estNow!=null&&a.sinceLast>0&&!a.cycleOver)?'<p class="est">Estimated today: <b>about '+fmt(a.estNow)+' units</b> at '+fmt(a.avg)+' a day since the last reading.</p>':'';
+  $('#hero').innerHTML=gauge(a,s)+'<div class="hero-side"><span class="pill '+pl[0]+'">'+IC[pl[0]==='good'?'good':pl[0]].replace('width="22" height="22"','width="16" height="16"')+pl[1]+'</span>'+left+'<p class="sub">'+esc(days)+'</p>'+est+'</div>';
+}
+function renderStats(c,a,s){
+  var T=[];
+  T.push({l:'Used so far',v:fmt(a.used),u:' units',n:'Since '+fmtDate(c.startDate)});
+  T.push({l:a.paceMode==='recent'?'Recent pace':'Avg per day',v:a.avg!=null?fmt(a.avg):'-',u:a.avg!=null?' units':'',n:a.avg==null?'Needs a second reading':a.paceMode==='recent'?'Last '+plural(a.recentSpan,'day')+(a.avgAll!=null?'. Whole cycle '+fmt(a.avgAll):''):'Over '+plural(a.elapsed,'day')+(a.avgRecent!=null?'. Recent '+fmt(a.avgRecent):'')});
+  var perDayLimit=s.limit/a.cycleDays;
+  T.push({l:'Safe per day',v:a.budget!=null?fmt(a.budget):(a.remaining<=0?'0':'-'),u:' units',n:a.budget!=null?'To stay under '+fmt(s.limit)+' by '+fmtDate(c.endDate):'Even split is '+fmt(perDayLimit)+' a day',cls:a.avg!=null&&a.budget!=null&&a.avg>a.budget?'warn':''});
+  T.push({l:'Projected total',v:a.projected!=null?fmt(a.projected):'-',u:a.projected!=null?' units':'',n:a.projected!=null?(a.projected>s.limit?fmt(a.projected-s.limit)+' over the limit':fmt(s.limit-a.projected)+' under the limit'):'At cycle end',cls:a.projected!=null?(a.projected>s.limit?'crit':'good'):''});
+  T.push({l:'Limit reached on',v:a.remaining<=0?'Reached':a.hitDate?fmtDate(a.hitDate):'Not this cycle',u:'',n:a.hitDate?plural(Math.max(0,diff(a.hitDate,todayISO())),'day')+' from today':a.remaining<=0?'Free limit used up':'At the current pace',cls:a.remaining<=0||a.hitDate?'crit':'good'});
+  var FB=200,bt;
+  if(a.used>FB)bt={l:'Estimated bill now',v:money(billFor(a.used,s)),u:'',n:'Full bill at '+fmt(a.used)+' units. Nothing is free past '+FB,cls:'crit'};
+  else if(a.projected!=null&&a.projected>FB)bt={l:'Projected bill',v:money(billFor(a.projected,s)),u:'',n:'If you finish near '+fmt(a.projected)+' units',cls:'crit'};
+  else bt={l:'Bill within 200',v:'₹0',u:'',n:'Crossing '+FB+' would cost about '+money(billFor(FB+1,s)),cls:'good'};
+  T.push(bt);
+  $('#stats').innerHTML=T.map(function(t){return '<div class="tile '+(t.cls||'')+'"><span class="l">'+esc(t.l)+'</span><span class="v">'+esc(t.v)+'<small>'+esc(t.u)+'</small></span><span class="n">'+esc(t.n)+'</span></div>'}).join('');
+}
+function renderRead(c,a,s){
+  var str=a.last.reading.toFixed(1);var ip=str.split('.')[0].padStart(5,'0');var dp=str.split('.')[1];
+  var drums=ip.split('').map(function(d){return '<span class="drum">'+d+'</span>'}).join('')+'<span class="drum dec">'+dp+'</span>';
+  var ago=a.lastAge<=0?'today':a.lastAge===1?'yesterday':a.lastAge+' days ago';
+  var sug=fmtDate(a.next,{weekday:'short'});
+  var hasR=c.readings.length>0;
+  $('#readCard').innerHTML='<div class="readtop"><div><h2>'+(hasR?'Latest meter reading':'Opening meter reading')+'</h2><p class="readmeta" style="margin-top:4px"><b>'+esc(fmtDate(a.last.date))+'</b>, '+esc(ago)+'</p></div><div class="drums" role="img" aria-label="Meter reading '+esc(fmtR(a.last.reading))+'">'+drums+'</div></div>'
+   +'<p class="nudge">Next reading suggested: <b>'+esc(sug)+'</b>. Readings come sooner as you near '+fmt(s.limit)+' units.</p>'
+   +'<div class="row2"><button class="btn primary" data-act="add">Add a reading</button><button class="btn" data-act="share">Share status</button></div>';
+}
+
+/* ---------- charts ---------- */
+var tipEl=$('#tip');
+/* charts are drawn at the card's real pixel width, so text stays its true size on a phone */
+function chartDims(sel,kind){
+  var e=$(sel),w=0;
+  if(e){var cs=getComputedStyle(e);w=e.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0)}
+  if(!(w>200))w=340;w=Math.round(Math.min(w,760));
+  var narrow=w<520,k={cum:narrow?.95:.52,day:narrow?.8:.45,hist:narrow?.78:.42}[kind];
+  return {W:w,H:Math.round(w*k)};
+}
+function showTip(html,cx,cy){tipEl.innerHTML=html;tipEl.hidden=false;var w=tipEl.offsetWidth,h=tipEl.offsetHeight;var x=Math.min(Math.max(8,cx-w/2),innerWidth-w-8);var y=cy-h-14;if(y<8)y=cy+18;tipEl.style.left=x+'px';tipEl.style.top=y+'px'}
+function hideTip(){tipEl.hidden=true}
+function xLabels(c,N,X,H,m){
+  var pw=(X(N)-X(0)),k=Math.max(2,Math.min(5,Math.floor(pw/72)+1)),ds=[];for(var i=0;i<k;i++){var d=Math.round(N*i/(k-1));if(ds.indexOf(d)<0)ds.push(d)}
+  return ds.map(function(d,i){return '<text class="ax" x="'+X(d).toFixed(1)+'" y="'+(H-12)+'" text-anchor="'+(i===0?'start':i===ds.length-1?'end':'middle')+'">'+esc(fmtDate(addDays(c.startDate,d)))+'</text>'}).join('');
+}
+function yGrid(yMax,step,W,H,m,Y,suffix){
+  var h='';for(var v=0;v<=yMax+1e-9;v+=step){h+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="'+(v===0?'var(--axis)':'var(--grid)')+'" stroke-width="1"/><text class="ax" x="'+(m.l-8)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end">'+fmt(v)+'</text>'}
+  return h;
+}
+function renderCum(c,a,s,today){
+  var D=chartDims('#cumCard','cum'),W=D.W,H=D.H,m={l:46,r:14,t:30,b:36};
+  var lastD=diff(a.last.date,c.startDate);var N=Math.max(a.cycleDays,lastD,1);
+  var pc=prevCycleOf(c),gh=pc?ghostPts(pc):null,ghMax=0;
+  if(gh)gh.forEach(function(p){if(p.d<=N&&p.u>ghMax)ghMax=p.u});
+  var top=Math.max(s.limit*1.12,(a.projected||0)*1.06,a.used*1.1,ghMax*1.06,10);
+  var step=niceStep(top/5);var yMax=Math.ceil(top/step)*step;
+  var X=function(d){return m.l+d/N*(W-m.l-m.r)},Y=function(v){return H-m.b-v/yMax*(H-m.t-m.b)};
+  var pts=a.pts.map(function(p){return {x:X(diff(p.date,c.startDate)),y:Y(p.u),p:p}});
+  var line=pts.map(function(q,i){return (i?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1)}).join('');
+  var area=line+'L'+pts[pts.length-1].x.toFixed(1)+' '+Y(0)+'L'+pts[0].x.toFixed(1)+' '+Y(0)+'Z';
+  var lastQ=pts[pts.length-1];
+  var showProj=a.avg!=null&&lastD<N&&a.projected!=null;
+  var px=X(N),py=Y(a.projected||0);
+  var td=diff(today,c.startDate);
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('Cumulative units used this cycle: '+fmt(a.used)+' of '+fmt(s.limit)+(a.projected!=null?', projected '+fmt(a.projected):''))+'">';
+  svg+='<rect x="'+m.l+'" y="'+Y(yMax)+'" width="'+(W-m.l-m.r)+'" height="'+(Y(s.limit)-Y(yMax)).toFixed(1)+'" fill="var(--crit-fill)" opacity=".07"/>';
+  svg+='<rect x="'+m.l+'" y="'+Y(s.limit).toFixed(1)+'" width="'+(W-m.l-m.r)+'" height="'+(Y(s.warn)-Y(s.limit)).toFixed(1)+'" fill="var(--warn-fill)" opacity=".10"/>';
+  svg+=yGrid(yMax,step,W,H,m,Y)+xLabels(c,N,X,H,m);
+  svg+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(s.limit).toFixed(1)+'" y2="'+Y(s.limit).toFixed(1)+'" stroke="var(--crit-fill)" stroke-width="2" stroke-dasharray="6 5"/>';
+  svg+='<text class="ax" x="'+(m.l+6)+'" y="'+(Y(s.limit)-6).toFixed(1)+'" style="fill:var(--crit);font-weight:600">Limit '+fmt(s.limit)+'</text>';
+  if(td>=0&&td<=N)svg+='<line x1="'+X(td).toFixed(1)+'" x2="'+X(td).toFixed(1)+'" y1="'+m.t+'" y2="'+Y(0)+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/><text class="ax" x="'+X(td).toFixed(1)+'" y="'+(m.t-8)+'" text-anchor="middle">Today</text>';
+  if(gh){var gp=ghostClip(gh,N);if(gp.length>1)svg+='<path d="'+gp.map(function(q,i){return (i?'L':'M')+X(q.d).toFixed(1)+' '+Y(q.u).toFixed(1)}).join('')+'" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".5"/>'}
+  if(pts.length>1)svg+='<path d="'+area+'" fill="var(--accent)" opacity=".12"/>';
+  if(showProj)svg+='<line x1="'+lastQ.x.toFixed(1)+'" y1="'+lastQ.y.toFixed(1)+'" x2="'+px.toFixed(1)+'" y2="'+py.toFixed(1)+'" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>';
+  if(pts.length>1)svg+='<path d="'+line+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(function(q,i){var isL=i===pts.length-1;svg+='<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="'+(isL?7:5)+'" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>'});
+  svg+='<text class="vl" x="'+lastQ.x.toFixed(1)+'" y="'+(lastQ.y-14).toFixed(1)+'" text-anchor="'+(lastQ.x>W-60?'end':'middle')+'">'+fmt(a.used)+'</text>';
+  if(showProj){svg+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="6" fill="var(--surface)" stroke="'+(a.projected>s.limit?'var(--crit-fill)':'var(--accent)')+'" stroke-width="2.5"/><text class="vl" x="'+(px-4).toFixed(1)+'" y="'+(py-12).toFixed(1)+'" text-anchor="end">about '+fmt(a.projected)+'</text>'}
+  svg+='<line id="cx" y1="'+m.t+'" y2="'+Y(0)+'" stroke="var(--ink)" stroke-width="1" opacity=".35" hidden/><rect id="hit" x="'+m.l+'" y="0" width="'+(W-m.l-m.r)+'" height="'+H+'" fill="transparent"/>';
+  svg+='</svg>';
+  var snaps=pts.map(function(q,i){var prev=pts[i-1];return {x:q.x,y:q.y,html:'<b>'+esc(fmtDate(q.p.date,{weekday:'short'}))+'</b>'+(i===0?'Opening reading ':'Reading ')+esc(fmtR(q.p.reading))+'<br>'+fmt(q.p.u)+' used, '+fmt(Math.max(0,s.limit-q.p.u))+' left'+(prev?'<br>+'+fmt(q.p.reading-prev.p.reading)+' since '+esc(fmtDate(prev.p.date)):'')+(gh&&i>0&&prevAt(gh,diff(q.p.date,c.startDate))!=null?'<br>Last cycle, same day: '+fmt(prevAt(gh,diff(q.p.date,c.startDate)))+' units':'')}});
+  if(showProj)snaps.push({x:px,y:py,html:'<b>'+esc(fmtDate(c.endDate,{weekday:'short'}))+'</b>Projected total about '+fmt(a.projected)+'<br>'+(a.projected>s.limit?fmt(a.projected-s.limit)+' over the limit':fmt(s.limit-a.projected)+' under the limit')});
+  var legend='<div class="legend"><span><i class="sw"></i>Actual</span>'+(showProj?'<span><i class="sw dash"></i>Projected</span>':'')+(gh?'<span><i class="sw ghost"></i>Last cycle</span>':'')+'<span><i class="sw dash crit"></i>Free limit</span></div>';
+  var note=c.readings.length===0?'<p class="empty" style="padding:6px 0 0">Add your first reading to draw the line.</p>':'';
+  var cmpTxt='Running total against your free limit';
+  if(gh&&lastD>0){var pa=prevAt(gh,lastD);if(pa!=null){var dv=a.used-pa;cmpTxt='On day '+lastD+' of last cycle you had used '+fmt(pa)+' units'+(Math.abs(dv)<0.5?', about the same as now.':', '+fmt(Math.abs(dv))+' '+(dv>0?'fewer':'more')+' than now.')}}
+  var tog=(!demo&&a.avgRecent!=null)?'<div class="seg mini" role="group" aria-label="Pace used for the projection"><button type="button" data-pace="recent" aria-pressed="'+(a.paceMode==='recent')+'">Recent pace</button><button type="button" data-pace="cycle" aria-pressed="'+(a.paceMode!=='recent')+'">Whole cycle</button></div>':'';
+  $('#cumCard').innerHTML='<div class="chead"><div><h2>Units this cycle</h2><p class="sub">'+esc(cmpTxt)+'</p></div>'+legend+'</div>'+tog+svg+note;
+  var el=$('#cumCard svg');var cxl=$('#cx',el),hit=$('#hit',el);
+  function move(e){var rc=el.getBoundingClientRect();var vx=(e.clientX-rc.left)/rc.width*W;var best=snaps[0];snaps.forEach(function(sn){if(Math.abs(sn.x-vx)<Math.abs(best.x-vx))best=sn});
+    cxl.removeAttribute('hidden');cxl.setAttribute('x1',best.x);cxl.setAttribute('x2',best.x);showTip(best.html,rc.left+best.x/W*rc.width,rc.top+best.y/H*rc.height)}
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+  hit.addEventListener('pointerleave',function(){cxl.setAttribute('hidden','');hideTip()});
+}
+function groupDates(pts){var o=[];pts.forEach(function(p){if(o.length&&o[o.length-1].date===p.date)o[o.length-1]=p;else o.push(p)});return o}
+function renderDaily(c,a,s){
+  var D=chartDims('#dayCard','day'),W=D.W,H=D.H,m={l:46,r:14,t:26,b:36};
+  var g=groupDates(a.pts);var iv=[];
+  for(var i=1;i<g.length;i++){var d0=diff(g[i-1].date,c.startDate),d1=diff(g[i].date,c.startDate);var days=d1-d0;if(days<=0)continue;var u=r1(g[i].reading-g[i-1].reading);iv.push({d0:d0,d1:d1,days:days,u:u,rate:u/days,from:g[i-1].date,to:g[i].date})}
+  var budget=s.limit/a.cycleDays;
+  var legend='<div class="legend"><span><i class="sw box"></i>Within budget</span><span><i class="sw box warn"></i>Above budget</span><span><i class="sw dash crit"></i>Even-split budget</span></div>';
+  var head='<div class="chead"><div><h2>Daily usage</h2><p class="sub">Average units per day between readings</p></div>'+legend+'</div>';
+  if(!iv.length){$('#dayCard').innerHTML=head+'<p class="empty">Add a second reading to see how many units you use each day.</p>';return}
+  var lastD=diff(a.last.date,c.startDate);var N=Math.max(a.cycleDays,lastD,1);
+  var maxR=Math.max.apply(null,iv.map(function(v){return v.rate}));
+  var top=Math.max(maxR,budget)*1.25;var step=niceStep(top/4);var yMax=Math.ceil(top/step)*step;
+  var X=function(d){return m.l+d/N*(W-m.l-m.r)},Y=function(v){return H-m.b-v/yMax*(H-m.t-m.b)};
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('Average daily units between readings. Even-split budget '+fmt(budget)+' a day')+'">';
+  svg+=yGrid(yMax,step,W,H,m,Y)+xLabels(c,N,X,H,m);
+  var hits='';
+  iv.forEach(function(v){
+    var x0=X(v.d0)+1,x1=X(v.d1)-1,w=Math.max(2,x1-x0),y=Y(v.rate),b=Y(0),r=Math.min(5,w/2,Math.max(0,b-y));
+    var over=v.rate>budget;
+    svg+='<path d="M'+x0.toFixed(1)+' '+b+'V'+(y+r).toFixed(1)+'a'+r+' '+r+' 0 0 1 '+r+' -'+r+'h'+(w-2*r).toFixed(1)+'a'+r+' '+r+' 0 0 1 '+r+' '+r+'V'+b+'Z" fill="'+(over?'var(--warn-fill)':'var(--accent)')+'"/>';
+    if(iv.length<=9&&w>=28)svg+='<text class="vl" x="'+(x0+w/2).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" text-anchor="middle">'+fmt(v.rate)+'</text>';
+    hits+='<rect data-tip="'+esc('<b>'+fmtDate(v.from)+' to '+fmtDate(v.to)+'</b>'+fmt(v.rate)+' units a day<br>'+fmt(v.u)+' units in '+plural(v.days,'day')+'<br>'+(over?'Above':'Within')+' the '+fmt(budget)+' a day budget')+'" x="'+x0.toFixed(1)+'" y="'+m.t+'" width="'+w.toFixed(1)+'" height="'+(H-m.t-m.b)+'" fill="transparent"/>';
+  });
+  svg+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(budget).toFixed(1)+'" y2="'+Y(budget).toFixed(1)+'" stroke="var(--crit-fill)" stroke-width="2" stroke-dasharray="6 5"/><text class="ax" x="'+(W-m.r)+'" y="'+(Y(budget)-6).toFixed(1)+'" text-anchor="end" style="fill:var(--crit);font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round">Budget '+fmt(budget)+' a day</text>'+hits+'</svg>';
+  $('#dayCard').innerHTML=head+svg;
+}
+function renderHist(s){
+  var cl=state.cycles.filter(function(c){return c.closed}).slice(-8);
+  var card=$('#histCard');
+  if(!cl.length){card.hidden=true;return}
+  card.hidden=false;
+  var D=chartDims('#histCard','hist'),W=D.W,H=D.H,m={l:46,r:14,t:26,b:36};
+  var vals=cl.map(function(c){return r1(c.closeReading-c.startReading)});
+  var top=Math.max(Math.max.apply(null,vals),Math.max.apply(null,cl.map(function(c){return c.limit})))*1.15;
+  var step=niceStep(top/4),yMax=Math.ceil(top/step)*step;
+  var Y=function(v){return H-m.b-v/yMax*(H-m.t-m.b)};
+  var slot=(W-m.l-m.r)/cl.length,bw=Math.min(56,slot*.62);
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Units used in past cycles">'+yGrid(yMax,step,W,H,m,Y);
+  var hits='',limY=Y(cl[cl.length-1].limit);
+  cl.forEach(function(c,i){
+    var v=vals[i],x=m.l+slot*i+(slot-bw)/2,y=Y(v),b=Y(0),r=Math.min(5,bw/2,Math.max(0,b-y)),over=v>c.limit;
+    svg+='<path d="M'+x.toFixed(1)+' '+b+'V'+(y+r).toFixed(1)+'a'+r+' '+r+' 0 0 1 '+r+' -'+r+'h'+(bw-2*r).toFixed(1)+'a'+r+' '+r+' 0 0 1 '+r+' '+r+'V'+b+'Z" fill="'+(over?'var(--crit-fill)':'var(--accent)')+'"/>';
+    var ly=y-6;if(ly>limY-4&&ly-14<limY+4)ly=limY-8;
+    svg+='<text class="vl" x="'+(x+bw/2).toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle">'+fmt(v)+'</text><text class="ax" x="'+(x+bw/2).toFixed(1)+'" y="'+(H-12)+'" text-anchor="middle">'+esc(fmtDate(c.closeDate,{day:undefined,month:'short'}))+'</text>';
+    hits+='<rect data-tip="'+esc('<b>'+fmtDate(c.startDate)+' to '+fmtDate(c.closeDate)+'</b>'+fmt(v)+' units<br>'+(over?fmt(v-c.limit)+' over the '+fmt(c.limit)+' limit':fmt(c.limit-v)+' under the '+fmt(c.limit)+' limit'))+'" x="'+(m.l+slot*i).toFixed(1)+'" y="'+m.t+'" width="'+slot.toFixed(1)+'" height="'+(H-m.t-m.b)+'" fill="transparent"/>';
+  });
+  var lim=cl[cl.length-1].limit;
+  svg+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(lim).toFixed(1)+'" y2="'+Y(lim).toFixed(1)+'" stroke="var(--crit-fill)" stroke-width="2" stroke-dasharray="6 5"/>'+hits+'</svg>';
+  var list=cl.slice().reverse().map(function(c){var v=r1(c.closeReading-c.startReading),over=v>c.limit;return '<li><span>'+esc(fmtDate(c.startDate))+' to '+esc(fmtDate(c.closeDate))+'</span><span><b>'+fmt(v)+' units</b> <span class="tag '+(over?'crit':'good')+'">'+(over?'Over by '+fmt(v-c.limit):'Within limit')+'</span></span></li>'}).join('');
+  card.innerHTML='<div class="chead"><div><h2>Past cycles</h2><p class="sub">Units used in each closed cycle</p></div><div class="legend"><span><i class="sw box"></i>Within limit</span><span><i class="sw box crit"></i>Over limit</span></div></div>'+svg+'<ul>'+list+'</ul>';
+}
+document.addEventListener('pointermove',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t){showTip(t.getAttribute('data-tip'),e.clientX,e.clientY)}else if(!e.target.closest||!e.target.closest('#hit'))hideTip()});
+document.addEventListener('pointerdown',function(e){var t=e.target.closest&&e.target.closest('[data-tip]');if(t)showTip(t.getAttribute('data-tip'),e.clientX,e.clientY)});
+document.addEventListener('scroll',hideTip,true);
+
+/* ---------- log + footer ---------- */
+function renderLog(c,a,s){
+  var rows=[];
+  for(var i=a.pts.length-1;i>=0;i--){
+    var p=a.pts[i],prev=a.pts[i-1];
+    var add=prev?fmt(p.reading-prev.reading):'';var days=prev?diff(p.date,prev.date):0;
+    rows.push('<tr><td>'+esc(fmtDate(p.date,{weekday:'short'}))+'</td><td class="r">'+esc(fmtR(p.reading))+'</td><td class="r">'+(prev?'+'+add+(days>0?' <span class="sub">in '+plural(days,'day')+'</span>':''):'<span class="sub">Opening</span>')+'</td><td class="r">'+fmt(p.u)+'</td><td class="r">'+(i>0&&!demo?'<button class="del" data-edit="'+esc(p.id)+'" aria-label="Edit reading from '+esc(fmtDate(p.date))+'">Edit</button><button class="del" data-del="'+esc(p.id)+'" aria-label="Delete reading from '+esc(fmtDate(p.date))+'">Delete</button>':'')+'</td></tr>');
+  }
+  $('#logCard').innerHTML='<h2>Readings</h2><p class="sub">Every entry for this cycle, newest first</p><div class="tblwrap"><table><thead><tr><th>Date</th><th class="r">Meter</th><th class="r">Change</th><th class="r">Used</th><th></th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+}
+function renderFoot(){
+  var msg='Everything is stored on this phone and works offline. Download a backup from Settings before you switch phones.';
+  var acts=demo?'':'<div class="acts"><button class="btn small" data-act="settings">Settings</button><button class="btn small" data-act="next">Start next cycle</button><button class="btn small" data-act="csv">Export CSV</button></div>';
+  $('#foot').innerHTML=acts+'<p><b>How the limit works.</b> Under Gruha Jyothi, a cycle that stays within your free limit costs nothing. Go over 200 units and the whole bill is charged. Your bill may list a lower entitlement than 200 if your past average is low, so set that number in Settings if so.</p><p>'+esc(msg)+'</p>';
+}
+
+/* ---------- render all ---------- */
+var inited={setup:false};
+function renderAll(){
+  var shown=state;demo=false;
+  if(!cur()){demo=true;shown=demoState()}
+  var c=shown.cycles[shown.cycles.length-1];var s=shown.settings;
+  var today=todayISO();
+  var saved=state;state=shown; /* analysis helpers read state for history */
+  var a=analyze(c,today,s);
+  $('#demoNote').hidden=!demo;
+  $('#setup').hidden=!demo;
+  $('#fab').hidden=demo;
+  var chip=$('#cycChip');chip.hidden=false;chip.innerHTML='<span>'+esc(fmtDate(c.startDate))+' to '+esc(fmtDate(c.endDate))+'</span>';
+  if(demo&&!inited.setup){initSetup();inited.setup=true}
+  renderAlerts(c,a,s);renderHero(c,a,s);renderStats(c,a,s);renderRead(c,a,s);
+  renderCum(c,a,s,today);renderDaily(c,a,s);renderLog(c,a,s);renderHist(s);renderFoot();
+  if(demo){var rc=$('#readCard');rc.innerHTML='<h2>Latest meter reading</h2><p class="nudge">This is sample data. Enter your own opening reading above to start tracking.</p>'}
+  state=saved;
+  if(!demo){updateBadge();renderBackupNote()}else $('#backupNote').hidden=true;
+}
+
+var lastW=innerWidth,rzT=null;
+window.addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){if(Math.abs(innerWidth-lastW)>=24){lastW=innerWidth;renderAll()}},180)});
+
+/* ---------- setup ---------- */
+var setupTouched=false;
+function initSetup(){
+  $('#s-imp').addEventListener('click',function(){openImport()});
+  $('#s-join').addEventListener('click',function(){openJoin()});
+  var t=todayISO();$('#s-start').value=t;$('#s-end').value=addMonths(t,1);
+  $('#s-start').addEventListener('change',function(){var v=this.value;if(ISO.test(v)&&!setupTouched)$('#s-end').value=addMonths(v,1)});
+  $('#s-end').addEventListener('change',function(){setupTouched=true});
+  $('#setupForm').addEventListener('submit',function(e){
+    e.preventDefault();var err=$('#s-err');err.textContent='';
+    var rd=parseFloat($('#s-read').value),sd=$('#s-start').value,ed=$('#s-end').value,lim=parseFloat($('#s-limit').value);
+    if(!isFinite(rd)||rd<0){err.textContent='Enter the meter reading as a number, for example 8234.6.';return}
+    if(!ISO.test(sd)||!ISO.test(ed)){err.textContent='Pick both dates.';return}
+    if(ed<=sd){err.textContent='The next meter reading date must be after the cycle start date.';return}
+    if(!isFinite(lim)||lim<=0){err.textContent='Enter the free units per cycle, for example 200.';return}
+    Object.assign(state.settings,{limit:lim,warn:Math.round(lim*.75),urgent:Math.round(lim*.9),u:Date.now()});
+    state.cycles.push({id:uid(),startDate:sd,endDate:ed,startReading:rd,readings:[],closed:false,limit:lim,u:Date.now(),del:{}});
+    persist();renderAll();window.scrollTo({top:0});
+    askPersist();toast('good','Tracking started','Add a reading every few days. You will see a warning at '+fmt(state.settings.warn)+' units and again at '+fmt(state.settings.urgent)+'.');
+  });
+}
+
+/* ---------- toast + sheets ---------- */
+var toastTimer=null;
+function toast(cls,title,text,sticky,undoSnap){
+  var r=$('#toastRoot');clearTimeout(toastTimer);
+  r.innerHTML='<div class="toast '+cls+'" role="'+(cls==='crit'?'alert':'status')+'">'+IC[cls]+'<div><b>'+esc(title)+'</b><p>'+esc(text)+'</p>'+(undoSnap?'<button class="btn small" data-undo type="button" style="margin-top:8px">Undo</button>':'')+'</div><button class="x" aria-label="Dismiss">'+IC.x+'</button></div>';
+  $('.x',r).addEventListener('click',function(){r.innerHTML=''});
+  var ub=$('[data-undo]',r);if(ub)ub.addEventListener('click',function(){restore(undoSnap)});
+  if(!sticky)toastTimer=setTimeout(function(){r.innerHTML=''},undoSnap?10000:6000);
+}
+var lastFocus=null,gDeferred=false;
+function openSheet(title,html,mount){
+  closeSheet(true);
+  var r=$('#sheetRoot');
+  r.innerHTML='<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="grab"></div><div class="sheet-h"><h2 id="sheetT">'+esc(title)+'</h2><button class="x" data-close aria-label="Close">'+IC.x+'</button></div><div>'+html+'</div></div>';
+  r.hidden=false;lastFocus=document.activeElement;$('#fab').hidden=true;
+  Array.prototype.forEach.call(r.querySelectorAll('[data-close]'),function(b){b.addEventListener('click',function(){closeSheet()})});
+  mount&&mount(r);
+  var f=r.querySelector('input:not([type=hidden])');if(f)setTimeout(function(){f.focus({preventScroll:true})},60);
+}
+function closeSheet(quiet){var r=$('#sheetRoot');if(r.hidden)return;r.hidden=true;r.innerHTML='';if(gDeferred){gDeferred=false;setTimeout(function(){syncNow('deferred')},400)}if(!quiet){$('#fab').hidden=demo;if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+
+/* ---------- add reading ---------- */
+function openAdd(editId){
+  var c=cur();if(!c)return;var s=state.settings;var a=analyze(c,todayISO(),s);var t=todayISO();var mode='reading';
+  var ex=editId?c.readings.filter(function(x){return x.id===editId})[0]:null;if(editId&&!ex)return;
+  var helpTxt=ex?'Editing the reading from '+fmtDate(ex.date):'Last was '+fmtR(a.last.reading)+' on '+fmtDate(a.last.date);
+  var html='<form id="addForm" novalidate><div class="seg" role="group" aria-label="What are you entering"><button type="button" data-mode="reading" aria-pressed="true">Meter reading</button><button type="button" data-mode="units" aria-pressed="false">Units used so far</button></div>'
+   +'<label for="a-date">Reading date<input id="a-date" type="date" min="'+c.startDate+'" max="'+t+'" value="'+(ex?ex.date:t)+'"></label>'
+   +'<label for="a-val"><span id="a-lab">Meter reading now</span><small id="a-help">'+esc(helpTxt)+'</small><input id="a-val" type="number" inputmode="decimal" step="any" min="0" value="'+(ex?ex.reading:'')+'"></label>'
+   +'<p class="preview" id="a-prev" aria-live="polite"></p><p class="err" id="a-err" role="alert"></p><button class="btn primary" type="submit">'+(ex?'Save changes':'Save reading')+'</button></form>';
+  openSheet(ex?'Edit reading':'Add a reading',html,function(r){
+    var val=$('#a-val',r),prev=$('#a-prev',r),err=$('#a-err',r);
+    function reading(){var v=parseFloat(val.value);if(!isFinite(v))return null;return mode==='units'?r1(c.startReading+v):v}
+    function upd(){err.textContent='';var rd=reading();if(rd==null){prev.textContent='';return}var u=r1(rd-c.startReading);prev.innerHTML=u<0?'That is below your opening reading.':'<b>'+fmt(u)+' units</b> used this cycle, '+(s.limit-u>=0?fmt(s.limit-u)+' left':fmt(u-s.limit)+' over the limit')+(mode==='units'?'. Meter reading '+fmtR(rd)+'.':'.')}
+    val.addEventListener('input',upd);if(ex)upd();
+    Array.prototype.forEach.call(r.querySelectorAll('[data-mode]'),function(b){b.addEventListener('click',function(){mode=b.getAttribute('data-mode');Array.prototype.forEach.call(r.querySelectorAll('[data-mode]'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});$('#a-lab',r).textContent=mode==='units'?'Units used since '+fmtDate(c.startDate):'Meter reading now';$('#a-help',r).textContent=mode==='units'?'The total for this cycle, not just since your last entry':helpTxt;val.value='';upd();val.focus()})});
+    $('#addForm',r).addEventListener('submit',function(e){
+      e.preventDefault();var rd=reading(),d=$('#a-date',r).value;
+      if(rd==null){err.textContent='Enter a number first.';return}
+      if(!ISO.test(d)){err.textContent='Pick the date of this reading.';return}
+      if(d<c.startDate){err.textContent='That date is before this cycle started on '+fmtDate(c.startDate)+'.';return}
+      if(d>todayISO()){err.textContent='A reading cannot be dated in the future.';return}
+      var list=c.readings.filter(function(x){return x.id!==editId}).concat([{id:editId||uid(),date:d,reading:rd,u:Date.now()}]).sort(cmp);
+      var prevP={date:c.startDate,reading:c.startReading};
+      for(var i=0;i<list.length;i++){if(list[i].reading<prevP.reading){err.textContent='A reading of '+fmtR(list[i].reading)+' on '+fmtDate(list[i].date)+' is lower than '+fmtR(prevP.reading)+' on '+fmtDate(prevP.date)+'. Meters only count up, so check the number.';return}prevP=list[i]}
+      var before=analyze(c,todayISO(),s),snap=JSON.stringify(state);c.readings=list;persist();
+      var after=analyze(c,todayISO(),s);
+      closeSheet();renderAll();afterSave(before,after,snap,ex?'updated':'saved');
+    });
+  });
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  var c=cur();if(!c)return;var s=state.settings;var tf=s.tariff;
+  var canShareFile=false;try{canShareFile=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'application/json'})]}))}catch(e){}
+  var html='<form id="setForm" novalidate>'
+   +'<div class="row2"><label for="e-lim">Free limit (units)<input id="e-lim" type="number" step="1" min="1" value="'+s.limit+'"></label><label for="e-warn">First warning at<input id="e-warn" type="number" step="1" min="1" value="'+s.warn+'"></label></div>'
+   +'<label for="e-urg">Urgent warning at<input id="e-urg" type="number" step="1" min="1" value="'+s.urgent+'"></label>'
+   +'<label for="e-read">Opening meter reading<input id="e-read" type="number" step="any" inputmode="decimal" min="0" value="'+c.startReading+'"></label>'
+   +'<div class="row2"><label for="e-start">Cycle started on<input id="e-start" type="date" value="'+c.startDate+'"></label><label for="e-end">Next meter reading on<input id="e-end" type="date" value="'+c.endDate+'"></label></div>'
+   +'<p class="hint">If your bill shows an entitlement below 200 units, enter that as the free limit.</p>'
+   +'<div class="grp"><h3>Alerts</h3><label class="chk" for="e-note"><input id="e-note" type="checkbox"'+(s.notify?' checked':'')+'><span>Send a phone notification when a reading takes me past a warning level</span></label><label class="chk" for="e-badge"><input id="e-badge" type="checkbox"'+(s.badge?' checked':'')+'><span>Show units left on the app icon, where the phone supports it</span></label></div>'
+   +'<div class="grp"><h3>Bill estimate</h3><p class="hint">Used to estimate a bill that goes past 200 units. The defaults follow the 2026-27 KERC order. Check them against your own bill.</p>'
+   +'<div class="row2"><label for="t-load">Sanctioned load (kW)<input id="t-load" type="number" step="0.1" min="0.1" inputmode="decimal" value="'+tf.load+'"></label><label for="t-rate">Energy charge (\u20b9 a unit)<input id="t-rate" type="number" step="0.01" min="0.01" inputmode="decimal" value="'+tf.rate+'"></label></div>'
+   +'<div class="row2"><label for="t-other">Other per-unit charges (\u20b9)<input id="t-other" type="number" step="0.01" min="0" inputmode="decimal" value="'+tf.other+'"></label><label for="t-fixed">Fixed charge (\u20b9 per kW)<input id="t-fixed" type="number" step="1" min="0" inputmode="decimal" value="'+tf.fixed+'"></label></div>'
+   +'<label for="t-tax">Electricity tax (%)<input id="t-tax" type="number" step="0.1" min="0" max="100" inputmode="decimal" value="'+tf.tax+'"></label></div>'
+   +'<div class="grp"><h3>Reminders</h3><p class="hint">Unit Watch cannot alert you while it is closed. Your phone calendar can, so add a repeating reminder to take a reading.</p><div class="row2"><label for="e-rf">Remind me<select id="e-rf"><option value="3">Every 3 days</option><option value="4" selected>Every 4 days</option><option value="7">Every week</option></select></label><label for="e-rt">At<input id="e-rt" type="time" value="20:00"></label></div><button class="btn small" type="button" id="e-ics">Add reminder to calendar</button><p class="hint" id="e-ok" role="status"></p></div>'
+   +groupBlock()
+   +'<div class="grp"><h3>Sync and backup</h3><p class="hint">Send your data to your other phone through any messaging app. There, open the link or paste the code in Import. Merging keeps readings from both phones.</p><div class="acts"><button class="btn small" type="button" id="e-sl">Share link</button><button class="btn small" type="button" id="e-sc">Share code</button><button class="btn small" type="button" id="e-imp">Import</button></div><p class="hint">Last backup: '+backupAgo()+'. Otherwise your data lives only on this phone.</p><p class="hint" id="e-persist"></p><div class="acts"><button class="btn small" type="button" id="e-bk">Download file</button>'+(canShareFile?'<button class="btn small" type="button" id="e-bs">Share file</button>':'')+'</div></div>'
+   +'<p class="err" id="e-err" role="alert"></p>'
+   +'<button class="btn primary" type="submit">Save settings</button><button class="btn danger" type="button" id="e-reset">Erase everything and start over</button></form>';
+  openSheet('Settings',html,function(r){
+    var armed=false,armedR=false;
+    $('#e-note',r).addEventListener('change',function(){var cb=this;if(!cb.checked)return;if(!('Notification' in window)){cb.checked=false;$('#e-err',r).textContent='This browser cannot show notifications. On iPhone, add the app to your home screen first.';return}if(Notification.permission==='granted')return;Notification.requestPermission().then(function(p){if(p!=='granted'){cb.checked=false;$('#e-err',r).textContent='Notifications are blocked. Allow them for Unit Watch in your phone settings, then try again.'}})});
+    $('#e-bk',r).addEventListener('click',function(){backupNow()});
+    var bs=$('#e-bs',r);if(bs)bs.addEventListener('click',shareBackup);
+    wireGroup(r);
+    $('#e-sl',r).addEventListener('click',function(){shareLink()});
+    $('#e-sc',r).addEventListener('click',function(){shareCode()});
+    $('#e-imp',r).addEventListener('click',function(){openImport()});
+    $('#e-ics',r).addEventListener('click',function(){var iv=parseInt($('#e-rf',r).value,10)||4,tm=$('#e-rt',r).value||'20:00';downloadText('unit-watch-reminder.ics',makeIcs(iv,tm),'text/calendar');$('#e-ok',r).textContent='Reminder file downloaded. Open it to add the repeating reminder to your calendar.'});
+    if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(function(ok){$('#e-persist',r).textContent=ok?'Your browser has marked this data as protected from automatic clearing.':'Your browser may clear this data if the phone runs low on space. Installing the app and keeping a backup protects you.'}).catch(function(){});
+    $('#e-reset',r).addEventListener('click',function(){if(!armed){armed=true;this.textContent=group?'Tap again to erase for the whole group':'Tap again to erase all readings';return}state=supersede(state,blank());persist();closeSheet();renderAll();window.scrollTo({top:0});toast('info','Erased','Enter your opening reading to start again.')});
+    $('#setForm',r).addEventListener('submit',function(e){
+      e.preventDefault();var err=$('#e-err',r);
+      var lim=parseFloat($('#e-lim',r).value),w=parseFloat($('#e-warn',r).value),u=parseFloat($('#e-urg',r).value),rd=parseFloat($('#e-read',r).value),sd=$('#e-start',r).value,ed=$('#e-end',r).value;
+      if(!(lim>0)){err.textContent='Enter the free limit in units.';return}
+      if(!(w>0&&w<u&&u<=lim)){err.textContent='Warnings need to rise in order: first warning, then urgent, then the limit.';return}
+      if(!isFinite(rd)||rd<0){err.textContent='Enter the opening meter reading.';return}
+      if(!ISO.test(sd)||!ISO.test(ed)||ed<=sd){err.textContent='The next meter reading date must be after the start date.';return}
+      if(c.readings.length){var f=c.readings[0];if(rd>Math.min.apply(null,c.readings.map(function(x){return x.reading}))){err.textContent='The opening reading cannot be higher than your logged readings. Delete a wrong reading first.';return}if(sd>f.date){err.textContent='The start date is after your first reading on '+fmtDate(f.date)+'.';return}}
+      var tfv={load:parseFloat($('#t-load',r).value),rate:parseFloat($('#t-rate',r).value),other:parseFloat($('#t-other',r).value),fixed:parseFloat($('#t-fixed',r).value),tax:parseFloat($('#t-tax',r).value)};
+      if(!(tfv.load>0&&tfv.rate>0&&tfv.other>=0&&tfv.fixed>=0&&tfv.tax>=0&&tfv.tax<=100)){err.textContent='Check the bill estimate numbers. Load and energy charge must be above zero, and the others cannot be negative.';return}
+      Object.assign(state.settings,{limit:lim,warn:w,urgent:u,notify:$('#e-note',r).checked,badge:$('#e-badge',r).checked,tariff:tfv,u:Date.now()});c.startReading=rd;c.startDate=sd;c.endDate=ed;c.limit=lim;c.u=Date.now();
+      persist();closeSheet();renderAll();toast('good','Settings saved','Your numbers and charts are updated.');
+    });
+  });
+}
+
+/* ---------- next cycle ---------- */
+function openNext(){
+  var c=cur();if(!c)return;var s=state.settings;var t=todayISO();var a=analyze(c,t,s);
+  var defDate=c.endDate<=t?c.endDate:t;if(defDate<a.last.date)defDate=a.last.date;
+  var html='<form id="nextForm" novalidate><p class="sub">Closes the current cycle and starts a new one from the closing reading. Use the reading printed on your bill if you have it.</p>'
+   +'<label for="n-read">Closing meter reading<small>Latest logged is '+esc(fmtR(a.last.reading))+'</small><input id="n-read" type="number" step="any" inputmode="decimal" min="0" value="'+a.last.reading+'"></label>'
+   +'<div class="row2"><label for="n-date">Closing date<input id="n-date" type="date" min="'+a.last.date+'" max="'+t+'" value="'+defDate+'"></label><label for="n-end">Next cycle ends<input id="n-end" type="date" value="'+addMonths(defDate,1)+'"></label></div>'
+   +'<p class="preview" id="n-prev"></p><p class="err" id="n-err" role="alert"></p><button class="btn primary" type="submit">Close cycle and start next</button></form>';
+  openSheet('Start next cycle',html,function(r){
+    var rd=$('#n-read',r),pv=$('#n-prev',r);
+    function upd(){var v=parseFloat(rd.value);pv.innerHTML=isFinite(v)?'This cycle total: <b>'+fmt(v-c.startReading)+' units</b>, '+(v-c.startReading>s.limit?fmt(v-c.startReading-s.limit)+' over the limit.':fmt(s.limit-(v-c.startReading))+' under the limit.'):''}
+    rd.addEventListener('input',upd);upd();
+    $('#n-date',r).addEventListener('change',function(){if(ISO.test(this.value))$('#n-end',r).value=addMonths(this.value,1)});
+    $('#nextForm',r).addEventListener('submit',function(e){
+      e.preventDefault();var err=$('#n-err',r);var v=parseFloat(rd.value),d=$('#n-date',r).value,en=$('#n-end',r).value;
+      if(!isFinite(v)){err.textContent='Enter the closing meter reading.';return}
+      if(v<a.last.reading){err.textContent='The closing reading is lower than your latest entry ('+fmtR(a.last.reading)+'). Meters only count up.';return}
+      if(!ISO.test(d)||d<a.last.date||d>todayISO()){err.textContent='Pick a closing date between your last reading and today.';return}
+      if(!ISO.test(en)||en<=d){err.textContent='The next cycle must end after it starts.';return}
+      var snap=JSON.stringify(state);c.closed=true;c.closeDate=d;c.closeReading=v;c.limit=s.limit;c.u=Date.now();
+      state.cycles.push({id:uid(),startDate:d,endDate:en,startReading:v,readings:[],closed:false,limit:s.limit,u:Date.now(),del:{}});
+      var used=r1(v-c.startReading);persist();closeSheet();renderAll();window.scrollTo({top:0});
+      toast(used>s.limit?'crit':'good','Cycle closed at '+fmt(used)+' units',used>s.limit?'That was '+fmt(used-s.limit)+' over the limit. A new cycle has started.':'Within the free limit. A new cycle has started.',used>s.limit,snap);
+    });
+  });
+}
+
+/* ---------- csv ---------- */
+function openCsv(){
+  var rows=['cycle_start,cycle_end,type,date,meter_reading,units_in_cycle'];
+  state.cycles.forEach(function(c){
+    rows.push([c.startDate,c.endDate,'opening',c.startDate,c.startReading,0].join(','));
+    c.readings.forEach(function(r){rows.push([c.startDate,c.endDate,'reading',r.date,r.reading,r1(r.reading-c.startReading)].join(','))});
+    if(c.closed)rows.push([c.startDate,c.endDate,'closing',c.closeDate,c.closeReading,r1(c.closeReading-c.startReading)].join(','));
+  });
+  var csv=rows.join('\n');
+  openSheet('Export CSV','<p class="sub">Copy this into a spreadsheet. Every cycle and reading is included.</p><textarea id="csvBox" readonly></textarea><p class="err" id="csvMsg"></p><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="csvCopy" type="button">Copy to clipboard</button><button class="btn" id="csvDl" type="button">Download file</button></div>',function(r){
+    var box=$('#csvBox',r);box.value=csv;
+    $('#csvDl',r).addEventListener('click',function(){downloadText('unit-watch.csv',csv,'text/csv')});
+    $('#csvCopy',r).addEventListener('click',function(){
+      var done=function(){$('#csvMsg',r).style.color='var(--good)';$('#csvMsg',r).textContent='Copied.'};
+      var fail=function(){box.focus();box.select();$('#csvMsg',r).style.color='var(--muted)';$('#csvMsg',r).textContent='Select all and copy from the box above.'};
+      try{navigator.clipboard.writeText(csv).then(done,fail)}catch(e){fail()}
+    });
+  });
+}
+
+/* ---------- events ---------- */
+var delTimer=null;
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-act]');
+  if(b){var act=b.getAttribute('data-act');if(act==='add')openAdd();else if(act==='settings')openSettings();else if(act==='next')openNext();else if(act==='csv')openCsv();else if(act==='share')shareStatus();return}
+  var pcb=e.target.closest&&e.target.closest('[data-pace]');
+  if(pcb){state.settings.pace=pcb.getAttribute('data-pace')==='cycle'?'cycle':'recent';state.settings.u=Date.now();persist();renderAll();return}
+  var ed=e.target.closest&&e.target.closest('[data-edit]');
+  if(ed){openAdd(ed.getAttribute('data-edit'));return}
+  var d=e.target.closest&&e.target.closest('[data-del]');
+  if(d){
+    if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Sure?';clearTimeout(delTimer);delTimer=setTimeout(function(){d.classList.remove('sure');d.textContent='Delete'},3500);return}
+    var c=cur();if(!c)return;var id=d.getAttribute('data-del');var snap=JSON.stringify(state);c.readings=c.readings.filter(function(r){return r.id!==id});c.del=c.del||{};c.del[id]=Date.now();persist();renderAll();toast('info','Reading deleted','Your totals and charts are recalculated.',false,snap);
+  }
+});
+$('#fab').addEventListener('click',function(){openAdd()});
+
+/* ---------- helpers for files, alerts, badge ---------- */
+function downloadText(name,text,type){var b=new Blob([text],{type:type||'text/plain'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+var swReg=null;
+/* ---------- cost, ghost line, undo ---------- */
+function money(n){return '₹'+new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(Math.round(n/10)*10)}
+function billFor(u,s){var t=s.tariff;return (u*t.rate+u*t.other+t.load*t.fixed)*(1+t.tax/100)}
+function prevAt(g,d){if(d<0||d>g[g.length-1].d)return null;for(var i=1;i<g.length;i++){if(d<=g[i].d){var a0=g[i-1],a1=g[i];return a1.d===a0.d?a1.u:a0.u+(a1.u-a0.u)*(d-a0.d)/(a1.d-a0.d)}}return g[g.length-1].u}
+function ghostPts(p){var o=[{d:0,u:0}];p.readings.forEach(function(r){var d=diff(r.date,p.startDate);if(d>o[o.length-1].d)o.push({d:d,u:r1(r.reading-p.startReading)})});var cd=diff(p.closeDate,p.startDate),cu=r1(p.closeReading-p.startReading);if(cd>o[o.length-1].d)o.push({d:cd,u:cu});return o}
+function ghostClip(g,N){var o=g.filter(function(p){return p.d<=N});if(g[g.length-1].d>N){var v=prevAt(g,N);if(v!=null)o.push({d:N,u:v})}return o}
+function prevCycleOf(c){var i=state.cycles.indexOf(c);for(var k=i-1;k>=0;k--){var p=state.cycles[k];if(p.closed&&p.readings.length>=2)return p}return null}
+function restore(snap){var d=null;try{d=sanitize(JSON.parse(snap))}catch(e){}if(!d)return;state=supersede(state,d);persist();renderAll();toast('info','Undone','Your last change was reversed.')}
+function afterSave(before,after,snap,verb){
+  var s=state.settings,up=RANK[after.level]>RANK[before.level];
+  if(after.level==='over')alertOut('crit','You are over the limit','Usage is '+fmt(after.used)+' units, '+fmt(after.used-s.limit)+' above '+fmt(s.limit)+'.',snap);
+  else if(after.level==='urgent')alertOut('crit','Almost at the limit',fmt(after.remaining)+' units left of '+fmt(s.limit)+'.',snap);
+  else if(after.level==='warn'&&up)alertOut('warn','Getting close to the limit',fmt(after.used)+' units used, '+fmt(after.remaining)+' left.',snap);
+  else if(after.level==='pace'&&up)alertOut('warn','Pace is high','At this rate you would finish near '+fmt(after.projected)+' units.',snap);
+  else toast('good','Reading '+verb,fmt(after.used)+' units used, '+fmt(after.remaining)+' left.',false,snap);
+}
+
+
+/* ---------- sync between devices: merge, code, link ---------- */
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function canon(o){if(Array.isArray(o))return '['+o.map(canon).join(',')+']';if(o&&typeof o==='object')return '{'+Object.keys(o).sort().filter(function(k){return o[k]!==undefined}).map(function(k){return JSON.stringify(k)+':'+canon(o[k])}).join(',')+'}';return JSON.stringify(o)}
+function shareable(s){var c=clone(s);delete c.lastBackup;delete c.nagUntil;return c}
+function coreOf(s){var c=shareable(s);delete c.updatedAt;return canon(c)}
+/* A restored or replaced state must beat what other devices still hold: bump what changed and tombstone what vanished. */
+function supersede(oldS,nw){
+  var now=Date.now(),o=clone(nw);o.delc=o.delc||{};
+  Object.keys(oldS.delc||{}).forEach(function(k){o.delc[k]=Math.max(o.delc[k]||0,oldS.delc[k])});
+  var os=clone(oldS.settings),ns=o.settings,keep=ns.u;os.u=0;ns.u=0;ns.u=canon(os)!==canon(ns)?now:keep;
+  var oc={},have={};oldS.cycles.forEach(function(c){oc[c.id]=c});
+  o.cycles.forEach(function(c){
+    have[c.id]=1;var p=oc[c.id];c.del=c.del||{};
+    if(!p){c.u=now;c.readings.forEach(function(r){r.u=now});return}
+    var a=clone(c),b=clone(p);a.readings=[];b.readings=[];a.u=0;b.u=0;a.del={};b.del={};
+    if(canon(a)!==canon(b))c.u=now;
+    var pr={},cr={};p.readings.forEach(function(r){pr[r.id]=r});
+    c.readings.forEach(function(r){cr[r.id]=1;var q=pr[r.id];if(!q||q.date!==r.date||q.reading!==r.reading){r.u=now;delete c.del[r.id]}});
+    p.readings.forEach(function(r){if(!cr[r.id])c.del[r.id]=now});
+  });
+  oldS.cycles.forEach(function(c){if(!have[c.id])o.delc[c.id]=now});
+  return o;
+}
+function dedupeReadings(c){c.readings.sort(cmp);var o=[];c.readings.forEach(function(r){var l=o[o.length-1];if(l&&l.date===r.date&&l.reading===r.reading){if(r.u>l.u)o[o.length-1]=r}else o.push(r)});c.readings=o}
+function normalizeOpen(list){
+  for(var g=0;g<10;g++){
+    var open=list.filter(function(c){return !c.closed});
+    if(open.length<2)return;
+    var a=open[0],b=open[1];
+    if(a.startDate===b.startDate){
+      var keep=b.u>a.u?b:a,drop=keep===a?b:a;
+      drop.readings.forEach(function(r){keep.readings.push(r)});dedupeReadings(keep);
+      Object.keys(drop.del||{}).forEach(function(k){keep.del[k]=Math.max(keep.del[k]||0,drop.del[k])});
+      list.splice(list.indexOf(drop),1);
+    }else{
+      var lastR=a.readings.length?a.readings[a.readings.length-1].reading:a.startReading;
+      a.closed=true;a.closeDate=b.startDate;a.closeReading=Math.max(lastR,b.startReading);a.u=Date.now();
+    }
+  }
+}
+function mergeStates(L,R){
+  var out=blank();
+  out.settings=clone(R.settings.u>L.settings.u?R.settings:L.settings);
+  out.updatedAt=Math.max(L.updatedAt,R.updatedAt);out.lastBackup=L.lastBackup;out.nagUntil=L.nagUntil;
+  [L,R].forEach(function(x){Object.keys(x.delc||{}).forEach(function(k){out.delc[k]=Math.max(out.delc[k]||0,x.delc[k])})});
+  var map={};
+  L.cycles.forEach(function(c){map[c.id]={a:c}});
+  R.cycles.forEach(function(c){(map[c.id]=map[c.id]||{}).b=c});
+  var list=[];
+  Object.keys(map).forEach(function(id){
+    var a=map[id].a,b=map[id].b,win=!b?a:!a?b:(b.u>a.u?b:a);
+    if((out.delc[id]||0)>=win.u)return;
+    var c=clone(win);c.readings=[];c.del={};
+    [a,b].forEach(function(x){if(x)Object.keys(x.del||{}).forEach(function(k){c.del[k]=Math.max(c.del[k]||0,x.del[k])})});
+    var rm={};
+    [a,b].forEach(function(x){if(x)x.readings.forEach(function(r){if(!rm[r.id]||r.u>rm[r.id].u)rm[r.id]=r})});
+    Object.keys(rm).forEach(function(k){if((c.del[k]||0)>=rm[k].u)return;c.readings.push(clone(rm[k]))});
+    list.push(c);
+  });
+  list.forEach(dedupeReadings);
+  list.sort(function(x,y){return x.startDate<y.startDate?-1:x.startDate>y.startDate?1:x.u-y.u});
+  normalizeOpen(list);
+  out.cycles=list;
+  return sanitize(out)||out;
+}
+function toB64u(bytes){var s='';for(var i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function fromB64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var s=atob(t),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b}
+function runStream(bytes,S,kind){return new Response(new Blob([bytes]).stream().pipeThrough(new S(kind))).arrayBuffer().then(function(x){return new Uint8Array(x)})}
+function encodeCode(){
+  var c=clone(state);delete c.lastBackup;delete c.nagUntil;
+  var raw=new TextEncoder().encode(JSON.stringify(c));
+  var p=window.CompressionStream?runStream(raw,CompressionStream,'deflate-raw').then(function(z){return 'UW1.'+toB64u(z)}):Promise.resolve('UW0.'+toB64u(raw));
+  return p.then(function(t){return t+'.end'});
+}
+function parseIncoming(text){
+  text=String(text||'').trim();
+  try{
+    if(text.charAt(0)==='{'){var d=sanitize(JSON.parse(text));return Promise.resolve(d&&d.cycles.length?d:null)}
+    var i=text.indexOf('#sync=');if(i>=0)text=text.slice(i+6);
+    var m=/UW([01])\.([A-Za-z0-9_\-\s]+?)\.end/.exec(text);if(!m)return Promise.resolve(null);
+    var bytes=fromB64u(m[2].replace(/\s+/g,''));
+    var p=m[1]==='1'?(window.DecompressionStream?runStream(bytes,DecompressionStream,'deflate-raw'):Promise.reject()):Promise.resolve(bytes);
+    return p.then(function(b){var d=sanitize(JSON.parse(new TextDecoder().decode(b)));return d&&d.cycles.length?d:null}).catch(function(){return null});
+  }catch(e){return Promise.resolve(null)}
+}
+function syncLink(code){return location.href.split('#')[0].split('?')[0]+'#sync='+code}
+function textSheet(title,hint,txt){
+  openSheet(title,'<p class="sub">'+esc(hint)+'</p><textarea id="tsBox" readonly style="min-height:120px;font-size:12px"></textarea><p class="err" id="tsMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="tsCopy" type="button">Copy</button><a class="btn" id="tsWa" target="_blank" rel="noopener">Open WhatsApp</a></div>',function(r){
+    var box=$('#tsBox',r);box.value=txt;$('#tsWa',r).href='https://wa.me/?text='+encodeURIComponent(txt);
+    $('#tsCopy',r).addEventListener('click',function(){var ok=function(){var m=$('#tsMsg',r);m.style.color='var(--good)';m.textContent='Copied.'};var no=function(){box.focus();box.select()};try{navigator.clipboard.writeText(txt).then(ok,no)}catch(e){no()}});
+  });
+}
+function shareLink(){
+  encodeCode().then(function(code){
+    var url=syncLink(code);markBackup();
+    if(navigator.share){navigator.share({title:'Unit Watch data',text:'Open this link on your other device to import my Unit Watch data.',url:url}).catch(function(){});return}
+    textSheet('Share link','Send this link to your other device. Opening it shows a preview before anything changes. It contains your readings, so send it only to yourself or people you trust. On iPhone, links open in Safari, so use the code instead.',url);
+  });
+}
+function shareCode(){
+  encodeCode().then(function(code){
+    markBackup();
+    var msg='Unit Watch sync code. In Unit Watch, open Settings, tap Import and paste this whole message.\n'+code;
+    if(navigator.share){navigator.share({title:'Unit Watch sync code',text:msg}).catch(function(){});return}
+    textSheet('Share code','Copy this and send it to your other device. There, open Settings, tap Import and paste it. It contains your readings, so send it only to yourself or people you trust.',msg);
+  });
+}
+function openImport(prefill){
+  var html='<p class="sub">Paste a sync link or code, or choose a backup file. You will see a preview before anything changes.</p>'
+   +'<label for="i-code">Sync link or code<textarea id="i-code" placeholder="Paste here" style="min-height:96px;font-size:12px"></textarea></label>'
+   +'<div><button class="btn small" id="i-pick" type="button">Choose a file</button></div><input id="i-f" type="file" accept="application/json,.json,text/plain" hidden>'
+   +'<p class="err" id="i-err" role="alert"></p><div id="i-prev" style="display:grid;gap:12px"></div>';
+  openSheet('Import data',html,function(r){
+    var box=$('#i-code',r),err=$('#i-err',r),prev=$('#i-prev',r),tok=0,timer=null;
+    var cnt=function(s){return s.cycles.reduce(function(n,c){return n+c.readings.length},0)};
+    function ids(s){var o={};s.cycles.forEach(function(c){c.readings.forEach(function(x){o[x.id]=1})});return o}
+    function show(text){
+      var my=++tok;err.textContent='';prev.innerHTML='';if(!text.trim())return;
+      parseIncoming(text).then(function(inc){
+        if(my!==tok)return;
+        if(!inc){err.textContent='That is not a Unit Watch link, code or backup file. Check that the whole message was copied.';return}
+        var has=state.cycles.length>0;
+        var merged=has?mergeStates(state,inc):inc;
+        var a=ids(state),b=ids(merged);
+        var added=Object.keys(b).filter(function(k){return !a[k]}).length,removed=Object.keys(a).filter(function(k){return !b[k]}).length;
+        var when=inc.updatedAt>1?new Date(inc.updatedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'at an unknown time';
+        prev.innerHTML='<div class="tile" style="gap:6px"><span class="l">In the import</span><span class="n" style="font-size:14px;color:var(--ink)">'+plural(inc.cycles.length,'cycle')+', '+plural(cnt(inc),'reading')+', saved '+esc(when)+'.</span>'
+          +(has?'<span class="l" style="margin-top:6px">If you merge</span><span class="n" style="font-size:14px;color:var(--ink)">Adds '+plural(added,'reading')+' and removes '+plural(removed,'reading')+' you deleted elsewhere. You will have '+plural(cnt(merged),'reading')+'.</span>':'')+'</div>'
+          +'<div style="display:grid;gap:8px"><button class="btn primary" id="i-merge" type="button">'+(has?'Merge into this phone':'Import')+'</button>'+(has?'<button class="btn danger small" id="i-replace" type="button">Replace this phone’s data instead</button>':'')+'</div>';
+        function apply(next,title,text){
+          var snap=JSON.stringify(state);next.lastBackup=state.lastBackup;next.nagUntil=state.nagUntil;state=next;persist();closeSheet();renderAll();window.scrollTo({top:0});askPersist();
+          toast('good',title,text,false,snap);
+        }
+        $('#i-merge',r).addEventListener('click',function(){apply(merged,has?'Data merged':'Data imported','You now have '+plural(cnt(merged),'reading')+' across '+plural(merged.cycles.length,'cycle')+'.')});
+        var rp=$('#i-replace',r);if(rp)rp.addEventListener('click',function(){apply(supersede(state,inc),'Data replaced','This phone now matches the import.')});
+      });
+    }
+    box.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(function(){show(box.value)},250)});
+    $('#i-pick',r).addEventListener('click',function(){$('#i-f',r).click()});
+    $('#i-f',r).addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){box.value=String(fr.result).slice(0,60000);show(box.value)};fr.readAsText(f)});
+    if(prefill){box.value=prefill;show(prefill)}
+  });
+}
+function checkHashImport(){
+  var m=/^#sync=(.+)$/.exec(location.hash);
+  if(m){history.replaceState(null,'',location.pathname+location.search);openImport(m[1]);return}
+  var j=/^#join=(.+)$/.exec(location.hash);
+  if(j){var code=j[1];try{code=decodeURIComponent(code)}catch(e){}history.replaceState(null,'',location.pathname+location.search);
+    if(group)toast('info','You are already in a group','Leave it in Settings first if you want to join another.');else openJoin(code)}
+}
+
+/* ---------- backup, storage, reminders, sharing ---------- */
+function askPersist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}}
+function backupAgo(){var t=state.lastBackup;if(!t)return 'never';var d=Math.floor((Date.now()-t)/DAY);return d<=0?'today':d===1?'yesterday':d+' days ago'}
+function markBackup(){state.lastBackup=Date.now();persist();renderBackupNote()}
+function backupNow(){downloadText('unit-watch-backup-'+todayISO()+'.json',JSON.stringify(state,null,1),'application/json');markBackup();toast('good','Backup saved','Keep the file somewhere safe, such as Drive, or send it to yourself.')}
+function shareBackup(){
+  var f=new File([JSON.stringify(state,null,1)],'unit-watch-backup-'+todayISO()+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'Unit Watch backup'}).then(markBackup).catch(function(){});
+  else backupNow();
+}
+function renderBackupNote(){
+  var n=$('#backupNote'),c=cur();
+  var cnt=state.cycles.reduce(function(x,k){return x+k.readings.length},0);
+  var stale=state.lastBackup?(Date.now()-state.lastBackup)>=30*DAY:cnt>=2;
+  if(!c||!stale||Date.now()<(state.nagUntil||0)){n.hidden=true;return}
+  n.innerHTML='<div class="t"><b>Back up your readings</b><p>Last backup: '+esc(backupAgo())+'. Your data lives only on this phone.</p></div><div class="acts"><button class="btn small primary" id="bk-go" type="button">Back up now</button><button class="btn small" id="bk-later" type="button">Later</button></div>';
+  n.hidden=false;
+  $('#bk-go').addEventListener('click',function(){backupNow()});
+  $('#bk-later').addEventListener('click',function(){state.nagUntil=Date.now()+7*DAY;persist();n.hidden=true});
+}
+function makeIcs(interval,time){
+  var now=new Date(),p=time.split(':');
+  var start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),+p[0]||20,+p[1]||0,0);
+  if(start<=now)start.setDate(start.getDate()+1);
+  var f=function(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'};
+  var stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+  var count=Math.max(1,Math.round(360/interval));
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Unit Watch//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:unit-watch-'+uid()+'@local','DTSTAMP:'+stamp,'DTSTART:'+f(start),'DTEND:'+f(new Date(start.getTime()+15*60000)),'RRULE:FREQ=DAILY;INTERVAL='+interval+';COUNT='+count,'SUMMARY:Take your electricity meter reading','DESCRIPTION:Open Unit Watch and add a meter reading.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Take your electricity meter reading','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+}
+function statusText(c,a,s){
+  var t='Unit Watch: '+fmt(a.used)+' of '+fmt(s.limit)+' free units used'+(a.remaining>=0?' ('+fmt(a.remaining)+' left).':' ('+fmt(-a.remaining)+' over).');
+  t+=' Meter reading on '+fmtDate(c.endDate)+(a.daysLeft>0?' ('+plural(a.daysLeft,'day')+' to go).':'.');
+  if(a.avg!=null)t+=' Using about '+fmt(a.avg)+' units a day'+(a.projected!=null?', heading for about '+fmt(a.projected)+'.':'.');
+  if(a.budget!=null&&a.remaining>0)t+=' To stay free, keep it under '+fmt(a.budget)+' units a day.';
+  return t;
+}
+function shareStatus(){
+  var c=cur();if(!c)return;var s=state.settings;var txt=statusText(c,analyze(c,todayISO(),s),s);
+  if(navigator.share){navigator.share({title:'Unit Watch',text:txt}).catch(function(){});return}
+  openSheet('Share status','<p class="sub">Copy this, or send it on WhatsApp.</p><textarea id="shBox" readonly style="min-height:120px;font-family:var(--font-body);font-size:15px"></textarea><p class="err" id="shMsg"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="shCopy" type="button">Copy</button><a class="btn" id="shWa" target="_blank" rel="noopener">Open WhatsApp</a></div>',function(r){
+    var box=$('#shBox',r);box.value=txt;$('#shWa',r).href='https://wa.me/?text='+encodeURIComponent(txt);
+    $('#shCopy',r).addEventListener('click',function(){var ok=function(){var m=$('#shMsg',r);m.style.color='var(--good)';m.textContent='Copied.'};var no=function(){box.focus();box.select()};try{navigator.clipboard.writeText(txt).then(ok,no)}catch(e){no()}});
+  });
+}
+
+function notify(title,body){
+  if(!state.settings.notify||!('Notification' in window)||Notification.permission!=='granted')return;
+  var o={body:body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'unit-watch-level'};
+  try{
+    if(swReg)swReg.showNotification(title,o);
+    else if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(function(r){r.showNotification(title,o)});
+    else new Notification(title,o);
+  }catch(e){}
+}
+function alertOut(cls,title,text,snap){toast(cls,title,text,true,snap);notify(title,text)}
+function badge(n){try{var p=n==null?navigator.clearAppBadge&&navigator.clearAppBadge():(n===true?navigator.setAppBadge():navigator.setAppBadge(n));if(p&&p.catch)p.catch(function(){})}catch(e){}}
+function updateBadge(){
+  if(!('setAppBadge' in navigator))return;
+  var c=cur();if(!c||!state.settings.badge){badge(null);return}
+  var a=analyze(c,todayISO(),state.settings);
+  badge(a.remaining<=0?true:Math.max(1,Math.round(a.remaining)));
+}
+
+
+/* ---------- home group: live sync through an encrypted blob ---------- */
+var GK='unit-watch-group-v1',group=null,gBusy=false,gAgain=false,gTimer=null,gPoll=null,gTick=null,gStat={s:'idle',t:0},gLastRun=0;
+var CB='0123456789ABCDEFGHJKMNPQRSTVWXYZ',enc=new TextEncoder();
+function loadGroup(){try{var g=JSON.parse(localStorage.getItem(GK));return g&&typeof g.code==='string'&&g.devId?g:null}catch(e){return null}}
+function saveGroup(){try{if(group)localStorage.setItem(GK,JSON.stringify(group));else localStorage.removeItem(GK)}catch(e){}}
+function newGroupCode(){var b=crypto.getRandomValues(new Uint8Array(25)),s='';for(var i=0;i<25;i++)s+=CB[b[i]&31];return s}
+function fmtCode(raw){return 'UWG-'+raw.match(/.{5}/g).join('-')}
+function normCode(t){
+  t=String(t||'');var m=/UWG[\s\-_]*([0-9A-Za-z]{5})[\s\-_]*([0-9A-Za-z]{5})[\s\-_]*([0-9A-Za-z]{5})[\s\-_]*([0-9A-Za-z]{5})[\s\-_]*([0-9A-Za-z]{5})/i.exec(t);
+  var raw=m?m.slice(1).join(''):t.replace(/[^0-9A-Za-z]/g,'');
+  raw=raw.toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1');
+  if(raw.length!==25)return null;for(var i=0;i<25;i++)if(CB.indexOf(raw[i])<0)return null;return raw;
+}
+function hex(u8){return Array.prototype.map.call(u8,function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function sha(t){return crypto.subtle.digest('SHA-256',enc.encode(t)).then(function(b){return new Uint8Array(b)})}
+function gKeys(raw){return Promise.all([sha('unit-watch/id/'+raw),sha('unit-watch/key/'+raw)]).then(function(r){return crypto.subtle.importKey('raw',r[1],'AES-GCM',false,['encrypt','decrypt']).then(function(k){return {id:hex(r[0]),key:k}})})}
+function gSeal(key,obj){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,enc.encode(JSON.stringify(obj))).then(function(ct){var c=new Uint8Array(ct),o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return toB64u(o)})}
+function gOpen(key,text){var b=fromB64u(text);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)).then(function(pt){return JSON.parse(new TextDecoder().decode(pt))})}
+function api(method,id,body,rev){
+  var u=((group&&group.endpoint)||'/api/sync')+'?id='+id+(rev?'&rev='+encodeURIComponent(rev):'');
+  return fetch(u,{method:method,cache:'no-store',headers:body?{'content-type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined}).then(function(r){
+    if((r.headers.get('content-type')||'').indexOf('json')<0)throw new Error('nosrv');
+    return r.json().then(function(j){if(!j||j.app!=='unit-watch')throw new Error('nosrv');j.status=r.status;return j});
+  });
+}
+function gErrText(e){var m=e&&e.message;
+  if(m==='nosrv')return 'Sync is not set up on this site yet. The Netlify function has to be deployed first (see the README).';
+  if(e instanceof TypeError||m==='Failed to fetch')return 'Cannot reach the server. Check your connection and try again.';
+  if(m==='busy')return 'Several devices are syncing at once. Try again in a moment.';
+  return 'Something went wrong. Try again.';
+}
+function guessName(){var u=navigator.userAgent||'';return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android phone':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows PC':'This device'}
+function agoText(t){if(!t)return 'never';var s=(Date.now()-t)/1000;if(s<45)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'}
+function devCount(){var d=(group&&group.devices)||{},n=0,now=Date.now();Object.keys(d).forEach(function(k){if(now-d[k].t<60*864e5)n++});return Math.max(1,n)}
+function setStat(s){gStat.s=s;if(s==='ok')gStat.t=Date.now();renderSyncChip()}
+function statLong(){switch(gStat.s){case 'syncing':return 'Syncing now.';case 'offline':return 'Offline. It will retry on its own.';case 'noserver':return 'The sync server is not set up on this site.';case 'error':return 'Sync hit a problem. It will retry.';default:return gStat.t?'Synced '+agoText(gStat.t)+'.':(group&&group.last?'Last synced '+agoText(group.last)+'.':'Not synced yet.')}}
+function renderSyncChip(){
+  var c=$('#syncChip');if(!c)return;
+  if(!group){c.hidden=true;return}
+  var map={syncing:['run','Syncing'],offline:['off','Offline'],noserver:['bad','Sync unavailable'],error:['bad','Sync issue']};
+  var m=map[gStat.s]||['','Synced '+agoText(gStat.t||group.last)];
+  c.hidden=false;c.innerHTML='<i class="sdot '+m[0]+'"></i><span>'+esc(m[1])+'</span>';c.setAttribute('aria-label','Home group: '+statLong()+' Open settings.');
+  var g=$('#g-stat');if(g)g.textContent=statLong()+' '+plural(devCount(),'device')+' in this group.';
+}
+function sheetOpen(){return !$('#sheetRoot').hidden}
+function leaveLocal(){group=null;saveGroup();clearInterval(gPoll);clearInterval(gTick);clearTimeout(gTimer);renderSyncChip()}
+function startSync(){
+  clearInterval(gPoll);clearInterval(gTick);
+  gPoll=setInterval(function(){if(!document.hidden)syncNow('poll')},60000);
+  gTick=setInterval(renderSyncChip,30000);
+}
+function gQueue(){if(!group||gApplying)return;clearTimeout(gTimer);gTimer=setTimeout(function(){syncNow('local')},1200)}
+var gApplying=false;
+function ids(s){var o={};s.cycles.forEach(function(c){c.readings.forEach(function(x){o[x.id]=1})});return o}
+function applyRemote(merged,by){
+  var old=state,oc=cur(),bA=oc?analyze(oc,todayISO(),old.settings):null,oldIds=ids(old);
+  gApplying=true;state=merged;persist();gApplying=false;renderAll();
+  var nc=cur(),n=Object.keys(ids(merged)).filter(function(k){return !oldIds[k]}).length;
+  if(n>0&&bA&&nc&&nc.id===oc.id)afterSave(bA,analyze(nc,todayISO(),state.settings),null,'added by '+(by||'your group'));
+  else toast('info','Updated from '+(by||'your group'),'Your data now matches the group.');
+}
+function gCycle(K,n){
+  return api('GET',K.id,null,group.rev).then(function(r){
+    if(r.status===404){if(group.rev){leaveLocal();toast('warn','Home group deleted','It was deleted from another device. Your readings stay on this phone.');return {gone:true}}return {remote:null,rev:null}}
+    if(r.same)return {same:true,rev:r.rev};
+    return gOpen(K.key,r.data).then(function(p){return {remote:p,rev:r.rev}});
+  }).then(function(x){
+    if(x.gone)return x;
+    var mine=state,devs,by,merged=mine,remoteHash='';
+    if(x.same){devs=clone(group.devices||{});by=group.by;remoteHash=group.hash}
+    else if(x.remote){var rs=sanitize(x.remote.state);devs=clone(x.remote.devices||{});by=x.remote.by;if(rs){merged=mergeStates(mine,rs);remoteHash=coreOf(rs)}}
+    else devs={};
+    var mHash=coreOf(merged),changed=!x.same&&mHash!==coreOf(mine);
+    if(changed&&sheetOpen()){gDeferred=true;return {deferred:true}}
+    var me=devs[group.devId],dirty=mHash!==remoteHash,stale=!me||me.n!==group.name||Date.now()-me.t>12*36e5;
+    function commit(rev,newBy){
+      group.rev=rev;group.hash=mHash;group.devices=devs;group.by=newBy;group.last=Date.now();saveGroup();
+      if(changed)applyRemote(merged,by);
+      return {ok:true};
+    }
+    if(!dirty&&!stale)return commit(x.rev,by);
+    devs[group.devId]={n:group.name,t:Date.now()};
+    var newBy=dirty?group.name:(by||group.name);
+    return gSeal(K.key,{v:1,state:shareable(merged),devices:devs,by:newBy,at:Date.now()}).then(function(data){
+      return api('PUT',K.id,{data:data,rev:x.rev||null});
+    }).then(function(w){
+      if(w.status===409){if(n>=3)throw new Error('busy');return gCycle(K,n+1)}
+      if(!w.rev)throw new Error('bad');
+      return commit(w.rev,newBy);
+    });
+  });
+}
+function syncNow(why){
+  if(!group)return Promise.resolve();
+  if(gBusy){gAgain=true;return Promise.resolve()}
+  gBusy=true;gAgain=false;gLastRun=Date.now();setStat('syncing');
+  return gKeys(group.code).then(function(K){return gCycle(K,0)}).then(function(r){
+    if(r&&r.deferred)setStat(gStat.t?'ok':'idle');else if(!(r&&r.gone))setStat('ok');else renderSyncChip();
+  },function(e){var m=e&&e.message;setStat(m==='nosrv'?'noserver':(e instanceof TypeError||m==='Failed to fetch')?'offline':'error')}).then(function(){
+    gBusy=false;if(gAgain){gAgain=false;setTimeout(function(){syncNow('again')},300)}
+  });
+}
+function kick(){if(group&&Date.now()-gLastRun>4000)syncNow('wake')}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
+window.addEventListener('focus',kick);window.addEventListener('online',function(){if(group)syncNow('online')});
+
+function inviteMsg(){var d=fmtCode(group.code);return 'Join my Unit Watch home group.\nIn Unit Watch open Settings, tap Join with a code and paste this code:\n'+d+'\nOr open this link: '+location.href.split('#')[0].split('?')[0]+'#join='+d}
+function shareInvite(){
+  var msg=inviteMsg();
+  if(navigator.share){navigator.share({title:'Unit Watch home group',text:msg}).catch(function(){});return}
+  textSheet('Share invite','Send this to the people in your home. Anyone with the code can read and change the readings, so keep it private.',msg);
+}
+function openInvite(created){
+  openSheet(created?'Group created':'Invite to your home group','<p class="sub">'+(created?'Your readings are online, encrypted on this phone. ':'')+'Send the code to people in your home. Anyone who has it can read and change the readings, so keep it private.</p><div class="codebox" id="iv-code"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="iv-share" type="button">Share invite</button><button class="btn" id="iv-copy" type="button">Copy code</button></div><p class="hint" id="iv-msg" role="status"></p>',function(r){
+    var d=fmtCode(group.code);$('#iv-code',r).textContent=d;
+    $('#iv-share',r).addEventListener('click',shareInvite);
+    $('#iv-copy',r).addEventListener('click',function(){var m=$('#iv-msg',r);try{navigator.clipboard.writeText(d).then(function(){m.textContent='Code copied.'},function(){m.textContent='Select the code above and copy it.'})}catch(e){m.textContent='Select the code above and copy it.'}});
+  });
+}
+function openCreate(){
+  if(!state.cycles.length){toast('info','Start tracking first','Enter your opening reading, then create a group. Or join an existing one.');return}
+  openSheet('Create a home group','<p class="sub">Everyone you invite shares one live copy of these readings. A reading added on any phone shows up on the others within about a minute. The data is encrypted on your phone with the group code, so the server only holds scrambled text.</p><label for="g-name">Name for this device<input id="g-name" maxlength="24" value="'+esc(guessName())+'"></label><p class="err" id="g-err" role="alert"></p><button class="btn primary" id="g-go" type="button">Create group</button>',function(r){
+    $('#g-go',r).addEventListener('click',function(){
+      var btn=this,err=$('#g-err',r);err.textContent='';btn.disabled=true;btn.textContent='Creating…';
+      var name=($('#g-name',r).value||'').trim().slice(0,24)||guessName();
+      group={code:newGroupCode(),devId:uid(),name:name,rev:null,hash:'',devices:{},last:0};
+      gKeys(group.code).then(function(K){return gCycle(K,0)}).then(function(){
+        gStat={s:'ok',t:Date.now()};saveGroup();startSync();renderSyncChip();openInvite(true);
+      },function(e){group=null;btn.disabled=false;btn.textContent='Create group';err.textContent=gErrText(e)});
+    });
+  });
+}
+function openJoin(prefill){
+  openSheet('Join a home group','<p class="sub">Paste the group code you were sent. The whole invite message works too.</p><label for="g-code">Group code<textarea id="g-code" placeholder="UWG-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" style="min-height:84px"></textarea></label><label for="g-name">Name for this device<input id="g-name" maxlength="24" value="'+esc(guessName())+'"></label><p class="err" id="g-err" role="alert"></p><div id="g-prev" style="display:grid;gap:12px"></div><button class="btn primary" id="g-go" type="button">Find group</button>',function(r){
+    var box=$('#g-code',r),err=$('#g-err',r),prev=$('#g-prev',r),go=$('#g-go',r),found=null;
+    function reset(){found=null;prev.innerHTML='';go.hidden=false}
+    box.addEventListener('input',function(){err.textContent='';reset()});
+    go.addEventListener('click',function(){
+      err.textContent='';var raw=normCode(box.value);
+      if(!raw){err.textContent='That does not look like a group code. It starts with UWG and has 25 letters and digits.';return}
+      go.disabled=true;go.textContent='Looking…';
+      var name=($('#g-name',r).value||'').trim().slice(0,24)||guessName();
+      var tmp={code:raw,devId:uid(),name:name};
+      gKeys(raw).then(function(K){return api('GET',K.id).then(function(res){
+        if(res.status===404){err.textContent='No group found for that code. Check each character and try again.';return null}
+        return gOpen(K.key,res.data).then(function(p){return {p:p,rev:res.rev}})})})
+      .then(function(f){
+        go.disabled=false;go.textContent='Find group';if(!f)return;
+        var rs=sanitize(f.p.state);if(!rs){err.textContent='This group has no readable data.';return}
+        found={raw:raw,name:name,rs:rs,p:f.p};go.hidden=true;
+        var cnt=function(s){return s.cycles.reduce(function(n,c){return n+c.readings.length},0)},has=state.cycles.length>0;
+        prev.innerHTML='<div class="tile" style="gap:6px"><span class="l">Group found</span><span class="n" style="font-size:14px;color:var(--ink)">'+plural(rs.cycles.length,'cycle')+', '+plural(cnt(rs),'reading')+(f.p.by?', last changed by '+esc(f.p.by):'')+'.'+(has?' Your phone has '+plural(cnt(state),'reading')+'.':'')+'</span></div>'
+          +'<div style="display:grid;gap:8px"><button class="btn primary" id="g-merge" type="button">'+(has?'Join and merge my readings':'Join group')+'</button>'+(has?'<button class="btn danger small" id="g-take" type="button">Join and use only the group’s data</button>':'')+'</div>';
+        function finish(next){
+          group={code:raw,devId:tmp.devId,name:name,rev:null,hash:'',devices:f.p.devices||{},last:0};saveGroup();
+          gApplying=true;state=next;persist();gApplying=false;closeSheet();renderAll();window.scrollTo({top:0});
+          gStat={s:'idle',t:0};startSync();renderSyncChip();syncNow('join');
+          toast('good','Joined the home group','Readings now stay in sync with everyone in it.');
+        }
+        $('#g-merge',r).addEventListener('click',function(){finish(has?mergeStates(state,rs):rs)});
+        var t=$('#g-take',r);if(t)t.addEventListener('click',function(){finish(rs)});
+      },function(e){go.disabled=false;go.textContent='Find group';err.textContent=gErrText(e)});
+    });
+    if(prefill){box.value=prefill;go.click()}
+  });
+}
+function openLeave(){
+  openSheet('Leave this group?','<p class="sub">Your readings stay on this phone and stop syncing. Other phones keep the group.</p><div style="display:grid;gap:8px"><button class="btn primary" id="l-keep" type="button">Leave group</button><button class="btn danger small" id="l-del" type="button">Leave and delete the online copy for everyone</button></div><p class="err" id="l-err" role="alert"></p>',function(r){
+    $('#l-keep',r).addEventListener('click',function(){leaveLocal();closeSheet();toast('info','Left the group','This phone no longer syncs.')});
+    var armed=false;
+    $('#l-del',r).addEventListener('click',function(){
+      var b=this;if(!armed){armed=true;b.textContent='Tap again to delete it for everyone';return}
+      gKeys(group.code).then(function(K){return api('DELETE',K.id)}).then(function(){leaveLocal();closeSheet();toast('info','Group deleted','The online copy is gone. Your readings stay on this phone.')},function(e){$('#l-err',r).textContent=gErrText(e)});
+    });
+  });
+}
+function groupBlock(){
+  if(!group)return '<div class="grp"><h3>Home group</h3><p class="hint">Keep everyone in your home in sync automatically. A reading added on one phone appears on the others within about a minute. No sharing by hand.</p><div class="acts"><button class="btn small primary" type="button" id="g-new">Create a group</button><button class="btn small" type="button" id="g-join">Join with a code</button></div></div>';
+  return '<div class="grp"><h3>Home group</h3><p class="hint" id="g-stat"></p><div class="codebox" id="g-code" aria-label="Group code"></div><div class="acts"><button class="btn small" type="button" id="g-show">Show code</button><button class="btn small primary" type="button" id="g-inv">Share invite</button><button class="btn small" type="button" id="g-now">Sync now</button><button class="btn small" type="button" id="g-leave">Leave group</button></div><p class="hint">This device is named <b id="g-me"></b>. Anyone with the code can read and change the readings.</p></div>';
+}
+function wireGroup(r){
+  var gn=$('#g-new',r);if(gn){gn.addEventListener('click',openCreate);$('#g-join',r).addEventListener('click',function(){openJoin()});return}
+  if(!$('#g-stat',r))return;
+  var cb=$('#g-code',r),shown=false,full=fmtCode(group.code);
+  function paint(){cb.textContent=shown?full:'UWG-•••••-•••••-•••••-•••••-•••••';$('#g-show',r).textContent=shown?'Hide code':'Show code'}
+  paint();$('#g-me',r).textContent=group.name;renderSyncChip();
+  $('#g-show',r).addEventListener('click',function(){shown=!shown;paint()});
+  $('#g-inv',r).addEventListener('click',shareInvite);
+  $('#g-now',r).addEventListener('click',function(){syncNow('manual')});
+  $('#g-leave',r).addEventListener('click',openLeave);
+}
+$('#syncChip').addEventListener('click',function(){if(cur())openSettings()});
+
+/* ---------- start ---------- */
+var loc=loadLocal();if(loc)state=loc;
+renderAll();
+if(cur())askPersist();
+if(/[?&]action=add\b/.test(location.search)&&cur())openAdd();
+group=loadGroup();renderSyncChip();if(group){startSync();syncNow('start')}
+window.addEventListener('hashchange',checkHashImport);checkHashImport();
+
+/* ---------- install prompt ---------- */
+var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+var deferred=null;
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var DISMISS='unit-watch-install-dismissed';
+function wasDismissed(){try{return localStorage.getItem(DISMISS)==='1'}catch(e){return false}}
+function showInstall(){
+  var box=$('#install');
+  if(standalone||wasDismissed()){box.hidden=true;return}
+  if(deferred){
+    box.innerHTML='<div class="t"><b>Install Unit Watch</b><p>Open it from your home screen like an app. It works offline.</p></div><div class="acts"><button class="btn small primary" id="inst-go" type="button">Install</button><button class="btn small" id="inst-no" type="button">Not now</button></div>';
+  }else if(ios){
+    box.innerHTML='<div class="t"><b>Add Unit Watch to your home screen</b><p>Tap the Share button in Safari, then Add to Home Screen.</p></div><div class="acts"><button class="btn small" id="inst-no" type="button">Got it</button></div>';
+  }else{box.hidden=true;return}
+  box.hidden=false;
+  var go=$('#inst-go');
+  if(go)go.addEventListener('click',function(){var d=deferred;if(!d)return;d.prompt();d.userChoice.then(function(){deferred=null;box.hidden=true},function(){})});
+  $('#inst-no').addEventListener('click',function(){try{localStorage.setItem(DISMISS,'1')}catch(e){}box.hidden=true});
+}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;showInstall()});
+window.addEventListener('appinstalled',function(){deferred=null;$('#install').hidden=true;toast('good','Installed','Open Unit Watch from your home screen.')});
+showInstall();
+
+/* ---------- service worker ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  var hadController=!!navigator.serviceWorker.controller,reloading=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadController&&!reloading){reloading=true;location.reload()}});
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      swReg=reg;
+      function offer(w){
+        var n=$('#updateNote');n.innerHTML='<div class="t"><b>A new version is ready</b><p>Reload to update. Your readings are kept.</p></div><div class="acts"><button class="btn small primary" id="upd-go" type="button">Reload</button></div>';n.hidden=false;
+        $('#upd-go').addEventListener('click',function(){w.postMessage('SKIP_WAITING')});
+      }
+      if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+      reg.addEventListener('updatefound',function(){var w=reg.installing;if(w)w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)offer(w)})});
+    }).catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
